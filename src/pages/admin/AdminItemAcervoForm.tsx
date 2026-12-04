@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { itemAcervoService } from "@/services/itemAcervoService"
 import { modalidadeService } from "@/services/modalidadeService"
 import { Modalidade } from "@/types/modalidade"
-import { ItemAcervoCreateDTO, StatusItem, TipoItemAcervo } from "@/types/itemAcervo"
+import { ItemAcervoCreateDTO, StatusItem, TipoItemAcervo, TIPO_ITEM_LABEL, STATUS_ITEM_LABEL } from "@/types/itemAcervo"
 import { Save, ArrowLeft, ImagePlus, Trash2 } from "lucide-react"
 
 export default function AdminItemAcervoForm() {
@@ -209,10 +209,9 @@ export default function AdminItemAcervoForm() {
               onChange={(e) => setTipo(e.target.value as TipoItemAcervo)}
               className="w-full border border-acl-line rounded-sm p-2.5 text-sm bg-white focus:outline-none focus:border-acl-gold-deep"
             >
-              <option value="FOTO">Foto</option>
-              <option value="VIDEO">Vídeo</option>
-              <option value="DOCUMENTO">Documento</option>
-              <option value="OBJETO">Objeto / item físico</option>
+              {(Object.keys(TIPO_ITEM_LABEL) as TipoItemAcervo[]).map((t) => (
+                <option key={t} value={t}>{TIPO_ITEM_LABEL[t]}</option>
+              ))}
             </select>
           </div>
           <div>
@@ -253,11 +252,9 @@ export default function AdminItemAcervoForm() {
               onChange={(e) => setStatus(e.target.value as StatusItem)}
               className="w-full border border-acl-line rounded-sm p-2.5 text-sm bg-white focus:outline-none focus:border-acl-gold-deep"
             >
-              <option value="PUBLICADO">Publicado</option>
-              <option value="RASCUNHO">Rascunho</option>
-              <option value="MEMORIAL">Memorial</option>
-              <option value="DISPONIVEL_LICENCIAMENTO">Licenciável</option>
-              <option value="ARQUIVADO">Arquivado</option>
+              {(Object.keys(STATUS_ITEM_LABEL) as StatusItem[]).map((s) => (
+                <option key={s} value={s}>{STATUS_ITEM_LABEL[s]}</option>
+              ))}
             </select>
           </div>
         </div>

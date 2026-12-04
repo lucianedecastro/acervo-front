@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { itemAcervoService } from "@/services/itemAcervoService"
-import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
+import { ItemAcervoResponseDTO, STATUS_ITEM_LABEL, TIPO_ITEM_LABEL } from "@/types/itemAcervo"
 import { Plus, ArrowLeft, Upload, CheckCircle } from "lucide-react"
 
 export default function AdminAtletaAcervo() {
@@ -17,7 +17,7 @@ export default function AdminAtletaAcervo() {
     try {
       setLoading(true)
       setError(null)
-      const data = await itemAcervoService.listarPorAtleta(id)
+      const data = await itemAcervoService.listarPorAtletaAdmin(id)
       setItens(data)
     } catch {
       setError("Erro ao carregar itens de acervo desta atleta.")
@@ -97,9 +97,14 @@ export default function AdminAtletaAcervo() {
                 {item.titulo}
               </h3>
 
-              <span className="inline-block px-2.5 py-1 border border-acl-line text-xs text-acl-ink-soft">
-                {item.status}
-              </span>
+              <div className="flex flex-wrap gap-2">
+                <span className="inline-block px-2.5 py-1 border border-acl-line text-xs text-acl-ink-soft">
+                  {STATUS_ITEM_LABEL[item.status] ?? item.status}
+                </span>
+                <span className="inline-block px-2.5 py-1 border border-acl-line text-xs text-acl-muted">
+                  {TIPO_ITEM_LABEL[item.tipo] ?? item.tipo}
+                </span>
+              </div>
 
               <div className="flex gap-2 pt-2">
                 <button
@@ -109,7 +114,7 @@ export default function AdminAtletaAcervo() {
                   Editar
                 </button>
 
-                {item.status === "RASCUNHO" && (
+                {(item.status === "RASCUNHO" || item.status === "EM_ANALISE_JURIDICA" || item.status === "ARQUIVADO") && (
                   <button
                     onClick={() => publicarItem(item.id)}
                     className="flex-1 px-3 py-2 bg-acl-gold text-acl-ink rounded-sm text-xs flex items-center gap-1 justify-center hover:bg-acl-gold-deep transition-colors"

@@ -2,23 +2,14 @@ import { useEffect, useState, createContext, useContext } from "react"
 import { useNavigate } from "react-router-dom"
 import { atletaService } from "@/services/atletaService"
 import { modalidadeService } from "@/services/modalidadeService"
-import { mediaService } from "@/services/mediaService"
 import { ModalidadePublicaDTO } from "@/types/modalidade"
+import { Atleta, TipoChavePix } from "@/types/atleta"
+import RichTextEditor from "@/components/RichTextEditor"
 import {
-  CategoriaAtleta,
-  TipoChavePix,
-  StatusAtleta,
-} from "@/types/atleta"
-import {
-  User,
-  Mail,
-  Lock,
   CreditCard,
   Trophy,
   Users,
   FileText,
-  Building2,
-  Upload,
   Save,
   ChevronDown,
   ChevronUp
@@ -78,19 +69,30 @@ function SecaoCollapsible({
   )
 }
 
+/* =====================================================
+   MEU PERFIL (ATLETA LOGADA)
+   Edita só o que a própria atleta pode mudar (PUT /atletas/me).
+   Nome civil, CPF, e-mail, categoria, status e contrato ficam com a curadoria.
+   ===================================================== */
+
+const inputClass =
+  "w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none focus:border-acl-gold-deep"
+const labelClass = "block text-xs font-medium mb-2 text-acl-ink-soft"
+
+const categoriaLabel: Record<string, string> = {
+  ATIVA: "Ativa",
+  HISTORICA: "Histórica",
+  ESPOLIO: "Espólio",
+}
+
 export default function AtletaCadastroForm() {
   const navigate = useNavigate()
 
-  /* ======================= IDENTIFICAÇÃO ======================= */
-  const [nome, setNome] = useState("")
-  const [nomeSocial, setNomeSocial] = useState("")
-  const [email, setEmail] = useState("")
-  const [cpf, setCpf] = useState("")
-  const [senha, setSenha] = useState("")
+  const [atleta, setAtleta] = useState<Atleta | null>(null)
 
-  /* ======================= PERFIL ESPORTIVO ======================= */
+  /* ======================= PERFIL ======================= */
+  const [nomeSocial, setNomeSocial] = useState("")
   const [biografia, setBiografia] = useState("")
-  const [categoria, setCategoria] = useState<CategoriaAtleta>("ATIVA")
   const [modalidades, setModalidades] = useState<ModalidadePublicaDTO[]>([])
   const [modalidadesSelecionadas, setModalidadesSelecionadas] = useState<string[]>([])
 
@@ -99,50 +101,45 @@ export default function AtletaCadastroForm() {
   const [cpfRepresentante, setCpfRepresentante] = useState("")
   const [vinculoRepresentante, setVinculoRepresentante] = useState("")
 
-  /* ======================= GOVERNANÇA / CONTATO ======================= */
-  const [contratoAssinado, setContratoAssinado] = useState(false)
-  const [linkContratoDigital, setLinkContratoDigital] = useState("")
+  /* ======================= CONTATO ======================= */
   const [dadosContato, setDadosContato] = useState("")
 
-  /* ======================= FINANCEIRO ======================= */
-  const [tipoChavePix, setTipoChavePix] = useState<TipoChavePix>("CPF")
+  /* ======================= RECEBIMENTO ======================= */
+  const [tipoChavePix, setTipoChavePix] = useState<TipoChavePix>("NENHUM")
   const [chavePix, setChavePix] = useState("")
   const [banco, setBanco] = useState("")
   const [agencia, setAgencia] = useState("")
   const [conta, setConta] = useState("")
   const [tipoConta, setTipoConta] = useState("")
-  const [comissaoPlataformaDiferenciada, setComissaoPlataformaDiferenciada] = useState<number>(0)
-
-  /* ======================= MÍDIA ======================= */
-  const [fotoDestaqueUrl, setFotoDestaqueUrl] = useState("")
-  const [fotoDestaqueId, setFotoDestaqueId] = useState("")
 
   /* ======================= UI ======================= */
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [uploading, setUploading] = useState(false)
-  const [secaoAberta, setSecaoAberta] = useState<string>("identificacao")
+  const [erro, setErro] = useState<string | null>(null)
+  const [secaoAberta, setSecaoAberta] = useState<string>("perfil")
 
-  /* ======================= LOAD MODALIDADES ======================= */
   useEffect(() => {
-    modalidadeService.listarPublico()
-      .then(setModalidades)
+    Promise.all([atletaService.buscarMeuPerfil(), modalidadeService.listarPublico()])
+      .then(([eu, mods]) => {
+        setAtleta(eu)
+        setModalidades(mods)
+        setNomeSocial(eu.nomeSocial || "")
+        setBiografia(eu.biografia || "")
+        setModalidadesSelecionadas(eu.modalidadesIds || [])
+        setNomeRepresentante(eu.nomeRepresentante || "")
+        setCpfRepresentante(eu.cpfRepresentante || "")
+        setVinculoRepresentante(eu.vinculoRepresentante || "")
+        setDadosContato(eu.dadosContato || "")
+        setTipoChavePix(eu.tipoChavePix || "NENHUM")
+        setChavePix(eu.chavePix || "")
+        setBanco(eu.banco || "")
+        setAgencia(eu.agencia || "")
+        setConta(eu.conta || "")
+        setTipoConta(eu.tipoConta || "")
+      })
+      .catch(() => setErro("Não foi possível carregar seu perfil. Tente novamente em instantes."))
       .finally(() => setLoading(false))
   }, [])
-
-  async function handleUploadFoto(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    try {
-      setUploading(true)
-      const data = await mediaService.upload(file, "/acervo/upload")
-      setFotoDestaqueId(data.id)
-      setFotoDestaqueUrl(data.url)
-    } finally {
-      setUploading(false)
-    }
-  }
 
   function toggleModalidade(id: string) {
     setModalidadesSelecionadas(prev =>
@@ -153,39 +150,28 @@ export default function AtletaCadastroForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setSaving(true)
-
-    const payload = {
-      nome,
-      nomeSocial: nomeSocial || undefined,
-      cpf,
-      email,
-      senha,
-      modalidades: modalidadesSelecionadas,
-      biografia,
-      categoria,
-      nomeRepresentante: categoria === "ESPOLIO" ? nomeRepresentante : undefined,
-      cpfRepresentante: categoria === "ESPOLIO" ? cpfRepresentante : undefined,
-      vinculoRepresentante: categoria === "ESPOLIO" ? vinculoRepresentante : undefined,
-      contratoAssinado,
-      linkContratoDigital: linkContratoDigital || undefined,
-      dadosContato: dadosContato || undefined,
-      tipoChavePix,
-      chavePix: tipoChavePix === "NENHUM" ? "N/A" : chavePix,
-      banco,
-      agencia,
-      conta,
-      tipoConta,
-      comissaoPlataformaDiferenciada: comissaoPlataformaDiferenciada > 0 ? comissaoPlataformaDiferenciada : undefined,
-      fotoDestaqueId: fotoDestaqueId || undefined,
-      statusAtleta: "ATIVO" as StatusAtleta,
-    }
+    setErro(null)
 
     try {
-      await atletaService.completarCadastro(payload)
-      alert("Cadastro enviado para verificação.")
-      navigate("/admin/atletas")
+      await atletaService.atualizarMeuPerfil({
+        nomeSocial,
+        biografia,
+        modalidades: modalidadesSelecionadas,
+        nomeRepresentante,
+        cpfRepresentante,
+        vinculoRepresentante,
+        dadosContato,
+        tipoChavePix,
+        chavePix: tipoChavePix === "NENHUM" ? "" : chavePix,
+        banco,
+        agencia,
+        conta,
+        tipoConta,
+      })
+      alert("Perfil atualizado.")
+      navigate("/dashboard/perfil")
     } catch {
-      alert("Erro ao enviar cadastro.")
+      setErro("Não foi possível salvar. Confira os campos e tente novamente.")
     } finally {
       setSaving(false)
     }
@@ -194,10 +180,15 @@ export default function AtletaCadastroForm() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="text-center">
-          <div className="w-16 h-16 bg-acl-gold border border-acl-line rounded mx-auto mb-4 animate-pulse"></div>
-          <p className="text-sm sm:text-lg font-medium">Carregando formulário...</p>
-        </div>
+        <p className="text-sm text-acl-muted">Carregando seu perfil…</p>
+      </div>
+    )
+  }
+
+  if (!atleta) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <p className="text-acl-wine text-sm">{erro}</p>
       </div>
     )
   }
@@ -206,343 +197,142 @@ export default function AtletaCadastroForm() {
     <div className="space-y-6 sm:space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-medium mb-2 text-acl-ink">
-          Cadastro de Atleta
+        <h1 className="font-serif text-3xl sm:text-4xl text-acl-ink mb-2">
+          Meu perfil
         </h1>
-        <p className="text-acl-ink-soft font-medium text-sm sm:text-base mb-3">
-          Preencha os dados para criar um novo perfil no acervo
+        <p className="text-acl-ink-soft text-sm sm:text-base">
+          {atleta.nome} · {categoriaLabel[atleta.categoria] ?? atleta.categoria}
         </p>
-        <div className="w-24 sm:w-32 h-2 bg-acl-gold border border-acl-line rounded-full"></div>
+        <p className="text-acl-muted text-xs mt-2">
+          Nome civil, CPF, e-mail e categoria são cuidados pela curadoria. Para alterar, fale com a equipe do acervo.
+        </p>
       </div>
+
+      {erro && (
+        <div className="bg-acl-wine/10 border border-acl-wine rounded-sm p-3" role="alert">
+          <p className="text-acl-wine text-sm">{erro}</p>
+        </div>
+      )}
 
       <SecaoContext.Provider value={{ secaoAberta, setSecaoAberta }}>
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* SEÇÃO 1: IDENTIFICAÇÃO */}
-        <SecaoCollapsible id="identificacao" titulo="Identificação" icone={<User size={24} strokeWidth={3} />}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="campo-1" className="block text-xs font-medium mb-2 text-acl-ink-soft">Nome Completo *</label>
-              <input id="campo-1"
-                type="text"
-                value={nome}
-                onChange={e => setNome(e.target.value)}
-                placeholder="Nome completo da atleta"
-                required
-                className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none"
-              />
-            </div>
 
-            <div>
-              <label htmlFor="campo-2" className="block text-xs font-medium mb-2 text-acl-ink-soft">Nome Social</label>
-              <input id="campo-2"
-                type="text"
-                value={nomeSocial}
-                onChange={e => setNomeSocial(e.target.value)}
-                placeholder="Nome social (opcional)"
-                className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none"
-              />
-            </div>
+        <SecaoCollapsible id="perfil" titulo="Perfil e trajetória" icone={<Trophy size={22} strokeWidth={1.5} />}>
+          <div>
+            <label htmlFor="meu-nome-social" className={labelClass}>Nome social</label>
+            <input id="meu-nome-social" type="text" value={nomeSocial}
+              onChange={e => setNomeSocial(e.target.value)} className={inputClass} />
+          </div>
 
-            <div>
-              <label htmlFor="campo-3" className="block text-xs font-medium mb-2 text-acl-ink-soft">Email *</label>
-              <input id="campo-3"
-                type="email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                placeholder="email@exemplo.com"
-                required
-                className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none"
-              />
-            </div>
+          <div>
+            <span className={labelClass}>Biografia</span>
+            <RichTextEditor value={biografia} onChange={setBiografia}
+              placeholder="Conte sua trajetória no esporte" />
+          </div>
 
-            <div>
-              <label htmlFor="campo-4" className="block text-xs font-medium mb-2 text-acl-ink-soft">CPF *</label>
-              <input id="campo-4"
-                type="text"
-                value={cpf}
-                onChange={e => setCpf(e.target.value)}
-                placeholder="000.000.000-00"
-                required
-                className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label htmlFor="campo-5" className="block text-xs font-medium mb-2 text-acl-ink-soft">Senha *</label>
-              <input id="campo-5"
-                type="password"
-                value={senha}
-                onChange={e => setSenha(e.target.value)}
-                placeholder="Senha de acesso"
-                required
-                className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none"
-              />
+          <div>
+            <span className={labelClass}>Modalidades</span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+              {modalidades.map(mod => (
+                <button
+                  key={mod.id}
+                  type="button"
+                  aria-pressed={modalidadesSelecionadas.includes(mod.id)}
+                  onClick={() => toggleModalidade(mod.id)}
+                  className={`px-3 py-2 border border-acl-line rounded-sm text-xs transition-all ${
+                    modalidadesSelecionadas.includes(mod.id)
+                      ? "bg-acl-gold text-acl-ink"
+                      : "bg-white text-acl-ink-soft"
+                  }`}
+                >
+                  {mod.nome}
+                </button>
+              ))}
             </div>
           </div>
         </SecaoCollapsible>
 
-        {/* SEÇÃO 2: PERFIL ESPORTIVO */}
-        <SecaoCollapsible id="perfil" titulo="Perfil Esportivo" icone={<Trophy size={24} strokeWidth={3} />}>
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="campo-6" className="block text-xs font-medium mb-2 text-acl-ink-soft">Categoria *</label>
-              <select id="campo-6"
-                value={categoria}
-                onChange={e => setCategoria(e.target.value as CategoriaAtleta)}
-                className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none"
-              >
-                <option value="ATIVA">ATIVA</option>
-                <option value="HISTORICA">HISTÓRICA</option>
-                <option value="ESPOLIO">ESPÓLIO</option>
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="campo-7" className="block text-xs font-medium mb-2 text-acl-ink-soft">Biografia</label>
-              <textarea id="campo-7"
-                value={biografia}
-                onChange={e => setBiografia(e.target.value)}
-                placeholder="Conte a história da atleta..."
-                rows={6}
-                className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none resize-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium mb-2 text-acl-ink-soft">Modalidades</label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                {modalidades.map(mod => (
-                  <button
-                    key={mod.id}
-                    type="button"
-                    onClick={() => toggleModalidade(mod.id)}
-                    className={`px-3 py-2 border border-acl-line rounded-sm font-medium text-xs transition-all ${modalidadesSelecionadas.includes(mod.id)
- ? "bg-acl-gold text-acl-ink "
- : "bg-white text-acl-ink-soft "
- }`}
-                  >
-                    {mod.nome}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </SecaoCollapsible>
-
-        {/* SEÇÃO 3: REPRESENTAÇÃO (apenas se ESPÓLIO) */}
-        {categoria === "ESPOLIO" && (
-          <SecaoCollapsible id="representacao" titulo="Representação Legal" icone={<Users size={24} strokeWidth={3} />}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {atleta.categoria === "ESPOLIO" && (
+          <SecaoCollapsible id="representacao" titulo="Representação legal" icone={<Users size={22} strokeWidth={1.5} />}>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label htmlFor="campo-9" className="block text-xs font-medium mb-2 text-acl-ink-soft">Nome do Representante</label>
-                <input id="campo-9"
-                  type="text"
-                  value={nomeRepresentante}
-                  onChange={e => setNomeRepresentante(e.target.value)}
-                  placeholder="Nome completo"
-                  className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none"
-                />
+                <label htmlFor="meu-rep-nome" className={labelClass}>Nome do representante</label>
+                <input id="meu-rep-nome" type="text" value={nomeRepresentante}
+                  onChange={e => setNomeRepresentante(e.target.value)} className={inputClass} />
               </div>
-
               <div>
-                <label htmlFor="campo-10" className="block text-xs font-medium mb-2 text-acl-ink-soft">CPF do Representante</label>
-                <input id="campo-10"
-                  type="text"
-                  value={cpfRepresentante}
-                  onChange={e => setCpfRepresentante(e.target.value)}
-                  placeholder="000.000.000-00"
-                  className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none"
-                />
+                <label htmlFor="meu-rep-cpf" className={labelClass}>CPF do representante</label>
+                <input id="meu-rep-cpf" type="text" value={cpfRepresentante} maxLength={14}
+                  onChange={e => setCpfRepresentante(e.target.value)} className={inputClass} />
               </div>
-
-              <div className="md:col-span-2">
-                <label htmlFor="campo-11" className="block text-xs font-medium mb-2 text-acl-ink-soft">Vínculo</label>
-                <input id="campo-11"
-                  type="text"
-                  value={vinculoRepresentante}
-                  onChange={e => setVinculoRepresentante(e.target.value)}
-                  placeholder="Ex: Filho, Cônjuge, Advogado"
-                  className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none"
-                />
+              <div>
+                <label htmlFor="meu-rep-vinculo" className={labelClass}>Vínculo</label>
+                <input id="meu-rep-vinculo" type="text" value={vinculoRepresentante}
+                  onChange={e => setVinculoRepresentante(e.target.value)} className={inputClass} />
               </div>
             </div>
           </SecaoCollapsible>
         )}
 
-        {/* SEÇÃO 4: DADOS FINANCEIROS */}
-        <SecaoCollapsible id="financeiro" titulo="Dados Financeiros" icone={<CreditCard size={24} strokeWidth={3} />}>
+        <SecaoCollapsible id="contato" titulo="Contato" icone={<FileText size={22} strokeWidth={1.5} />}>
+          <div>
+            <label htmlFor="meu-contato" className={labelClass}>Telefone, redes ou outra forma de contato</label>
+            <textarea id="meu-contato" value={dadosContato} rows={3}
+              onChange={e => setDadosContato(e.target.value)} className={inputClass} />
+          </div>
+        </SecaoCollapsible>
+
+        <SecaoCollapsible id="recebimento" titulo="Dados de recebimento" icone={<CreditCard size={22} strokeWidth={1.5} />}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="campo-12" className="block text-xs font-medium mb-2 text-acl-ink-soft">Tipo Chave PIX</label>
-              <select id="campo-12"
-                value={tipoChavePix}
-                onChange={e => setTipoChavePix(e.target.value as TipoChavePix)}
-                className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none"
-              >
+              <label htmlFor="meu-tipo-pix" className={labelClass}>Tipo de chave PIX</label>
+              <select id="meu-tipo-pix" value={tipoChavePix}
+                onChange={e => setTipoChavePix(e.target.value as TipoChavePix)} className={inputClass}>
+                <option value="NENHUM">Não informar</option>
                 <option value="CPF">CPF</option>
-                <option value="EMAIL">EMAIL</option>
-                <option value="TELEFONE">TELEFONE</option>
-                <option value="CHAVE_ALEATORIA">CHAVE ALEATÓRIA</option>
-                <option value="NENHUM">NENHUM</option>
+                <option value="EMAIL">E-mail</option>
+                <option value="TELEFONE">Telefone</option>
+                <option value="ALEATORIA">Chave aleatória</option>
               </select>
             </div>
-
-            <div>
-              <label htmlFor="campo-13" className="block text-xs font-medium mb-2 text-acl-ink-soft">Chave PIX</label>
-              <input id="campo-13"
-                type="text"
-                value={chavePix}
-                onChange={e => setChavePix(e.target.value)}
-                placeholder="Digite a chave PIX"
-                disabled={tipoChavePix === "NENHUM"}
-                className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none disabled:bg-acl-cream"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="campo-14" className="block text-xs font-medium mb-2 text-acl-ink-soft">Banco</label>
-              <input id="campo-14"
-                type="text"
-                value={banco}
-                onChange={e => setBanco(e.target.value)}
-                placeholder="Nome do banco"
-                className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="campo-15" className="block text-xs font-medium mb-2 text-acl-ink-soft">Agência</label>
-              <input id="campo-15"
-                type="text"
-                value={agencia}
-                onChange={e => setAgencia(e.target.value)}
-                placeholder="0000"
-                className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="campo-16" className="block text-xs font-medium mb-2 text-acl-ink-soft">Conta</label>
-              <input id="campo-16"
-                type="text"
-                value={conta}
-                onChange={e => setConta(e.target.value)}
-                placeholder="00000-0"
-                className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="campo-17" className="block text-xs font-medium mb-2 text-acl-ink-soft">Tipo de Conta</label>
-              <select id="campo-17"
-                value={tipoConta}
-                onChange={e => setTipoConta(e.target.value)}
-                className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none"
-              >
-                <option value="">Selecione</option>
-                <option value="CORRENTE">Corrente</option>
-                <option value="POUPANCA">Poupança</option>
-              </select>
-            </div>
-
-            <div className="md:col-span-2">
-              <label htmlFor="campo-18" className="block text-xs font-medium mb-2 text-acl-ink-soft">Comissão Diferenciada (%)</label>
-              <input id="campo-18"
-                type="number"
-                value={comissaoPlataformaDiferenciada}
-                onChange={e => setComissaoPlataformaDiferenciada(Number(e.target.value))}
-                placeholder="0"
-                min="0"
-                max="100"
-                className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none"
-              />
-            </div>
-          </div>
-        </SecaoCollapsible>
-
-        {/* SEÇÃO 5: GOVERNANÇA */}
-        <SecaoCollapsible id="governanca" titulo="Governança e Contrato" icone={<FileText size={24} strokeWidth={3} />}>
-          <div className="space-y-4">
-            <div className="flex items-center gap-3 p-4 bg-acl-cream border-2 border-acl-line rounded-sm">
-              <input
-                type="checkbox"
-                id="contrato"
-                checked={contratoAssinado}
-                onChange={e => setContratoAssinado(e.target.checked)}
-                className="w-6 h-6 border border-acl-line rounded accent-acl-gold-deep"
-              />
-              <label htmlFor="contrato" className="text-sm font-medium cursor-pointer">
-                Contrato assinado e verificado
-              </label>
-            </div>
-
-            <div>
-              <label htmlFor="campo-20" className="block text-xs font-medium mb-2 text-acl-ink-soft">Link do Contrato Digital</label>
-              <input id="campo-20"
-                type="url"
-                value={linkContratoDigital}
-                onChange={e => setLinkContratoDigital(e.target.value)}
-                placeholder="https://..."
-                className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="campo-21" className="block text-xs font-medium mb-2 text-acl-ink-soft">Dados de Contato</label>
-              <textarea id="campo-21"
-                value={dadosContato}
-                onChange={e => setDadosContato(e.target.value)}
-                placeholder="Telefone, endereço, etc."
-                rows={3}
-                className="w-full px-4 py-3 border border-acl-line rounded-sm font-medium text-sm focus:outline-none resize-none"
-              />
-            </div>
-          </div>
-        </SecaoCollapsible>
-
-        {/* SEÇÃO 6: FOTO */}
-        <SecaoCollapsible id="foto" titulo="Foto de Destaque" icone={<Upload size={24} strokeWidth={3} />}>
-          <div className="space-y-4">
-            {fotoDestaqueUrl && (
-              <div className="flex justify-center">
-                <img
-                  src={fotoDestaqueUrl}
-                  alt="Preview"
-                  className="max-w-xs w-full h-64 object-cover border border-acl-line rounded"
-                />
+            {tipoChavePix !== "NENHUM" && (
+              <div>
+                <label htmlFor="meu-pix" className={labelClass}>Chave PIX</label>
+                <input id="meu-pix" type="text" value={chavePix}
+                  onChange={e => setChavePix(e.target.value)} className={inputClass} />
               </div>
             )}
-
-            <div className="flex items-center justify-center w-full">
-              <label className="flex flex-col items-center justify-center w-full h-40 border border-dashed border-acl-line rounded cursor-pointer bg-acl-cream hover:bg-acl-cream transition-colors">
-                <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                  <Upload size={40} strokeWidth={2} className="text-acl-muted mb-3" />
-                  <p className="mb-2 text-sm font-medium text-acl-muted">
-                    {uploading ? "Enviando..." : "Clique para fazer upload"}
-                  </p>
-                  <p className="text-xs text-acl-muted font-medium">PNG, JPG ou WEBP</p>
-                </div>
-                <input
-                  type="file"
-                  className="hidden"
-                  accept="image/*"
-                  onChange={handleUploadFoto}
-                  disabled={uploading}
-                />
-              </label>
+            <div>
+              <label htmlFor="meu-banco" className={labelClass}>Banco</label>
+              <input id="meu-banco" type="text" value={banco}
+                onChange={e => setBanco(e.target.value)} className={inputClass} />
+            </div>
+            <div>
+              <label htmlFor="meu-agencia" className={labelClass}>Agência</label>
+              <input id="meu-agencia" type="text" value={agencia}
+                onChange={e => setAgencia(e.target.value)} className={inputClass} />
+            </div>
+            <div>
+              <label htmlFor="meu-conta" className={labelClass}>Conta</label>
+              <input id="meu-conta" type="text" value={conta}
+                onChange={e => setConta(e.target.value)} className={inputClass} />
+            </div>
+            <div>
+              <label htmlFor="meu-tipo-conta" className={labelClass}>Tipo de conta</label>
+              <input id="meu-tipo-conta" type="text" value={tipoConta} placeholder="Corrente ou poupança"
+                onChange={e => setTipoConta(e.target.value)} className={inputClass} />
             </div>
           </div>
         </SecaoCollapsible>
 
-        {/* BOTÃO SUBMIT */}
         <div className="flex justify-end">
           <button
             type="submit"
-            disabled={saving || uploading}
-            className="px-8 py-4 bg-acl-ink text-acl-cream font-medium text-sm border border-acl-line rounded-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            disabled={saving}
+            className="btn-primary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Save size={18} strokeWidth={3} />
-            {saving ? "Salvando..." : "Finalizar Cadastro"}
+            <Save size={16} />
+            {saving ? "Salvando…" : "Salvar perfil"}
           </button>
         </div>
       </form>

@@ -43,6 +43,23 @@ export const itemAcervoService = {
   },
 
   /**
+   * Itens de uma atleta em QUALQUER status (rascunho, arquivado…)
+   * - Use no painel de curadoria; listarPorAtleta só traz os públicos
+   */
+  async listarPorAtletaAdmin(atletaId: string): Promise<ItemAcervoResponseDTO[]> {
+    const response = await api.get(`/acervo/admin/atleta/${atletaId}`)
+    return response.data
+  },
+
+  /**
+   * Itens públicos de uma modalidade
+   */
+  async listarPorModalidade(modalidadeId: string): Promise<ItemAcervoResponseDTO[]> {
+    const response = await api.get(`/acervo/modalidade/${modalidadeId}`)
+    return response.data
+  },
+
+  /**
    * Busca um item específico pelo ID para exibição detalhada
    * - Necessário para o componente ItemAcervoDetail
    * - O backend deve retornar, nas fotos:

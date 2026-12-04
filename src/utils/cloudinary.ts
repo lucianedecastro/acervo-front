@@ -114,3 +114,16 @@ export function cloudinaryImage({
    * - Não crítica para apresentação
    */
 }
+
+/**
+ * URL da capa de um item do acervo: foto marcada como destaque,
+ * senão a primeira foto. Retorna null quando o item ainda não tem foto.
+ */
+export function capaDoItem(
+  item: { fotos?: { publicId: string; version?: number | string; ehDestaque?: boolean }[] },
+  contexto: CloudinaryContexto = "card-atleta"
+): string | null {
+  const foto = item.fotos?.find((f) => f.ehDestaque) || item.fotos?.[0]
+  if (!foto?.publicId || !foto.version) return null
+  return cloudinaryImage({ publicId: foto.publicId, version: foto.version, contexto }) || null
+}

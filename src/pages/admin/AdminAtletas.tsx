@@ -53,8 +53,11 @@ export default function AdminAtletas() {
     try {
       await atletaService.remover(id)
       carregar()
-    } catch {
-      alert("Erro ao remover atleta.")
+    } catch (err) {
+      const status = (err as { response?: { status?: number } })?.response?.status
+      alert(status === 409
+        ? `${nome} ainda tem itens no acervo. Remova ou desvincule os itens antes de excluir.`
+        : "Erro ao remover atleta.")
     }
   }
 

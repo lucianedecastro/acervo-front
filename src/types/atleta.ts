@@ -158,6 +158,27 @@ export interface AtletaFormDTO {
 }
 
 /* =====================
+   DTO – AUTOATUALIZAÇÃO (PUT /atletas/me)
+   Só o que a própria atleta pode alterar
+   ===================== */
+
+export interface AtletaAutoAtualizacaoDTO {
+  nomeSocial?: string
+  biografia?: string
+  modalidades?: string[]
+  nomeRepresentante?: string
+  cpfRepresentante?: string
+  vinculoRepresentante?: string
+  dadosContato?: string
+  tipoChavePix?: TipoChavePix
+  chavePix?: string
+  banco?: string
+  agencia?: string
+  conta?: string
+  tipoConta?: string
+}
+
+/* =====================
    DASHBOARD
    ===================== */
 
