@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react"
 import { licenciamentoService } from "@/services/licenciamentoService"
+import { atletaService } from "@/services/atletaService"
+import { itemAcervoService } from "@/services/itemAcervoService"
+import SeletorAtleta, { OpcaoAtleta } from "@/components/SeletorAtleta"
 import { TransacaoLicenciamentoDTO } from "@/types/licenciamento"
 import { DollarSign, Search, Calendar, CheckCircle, X } from "lucide-react"
 import {
@@ -15,6 +18,9 @@ export default function AdminVendas() {
   const [vendasFiltradas, setVendasFiltradas] = useState<TransacaoLicenciamentoDTO[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [atletas, setAtletas] = useState<OpcaoAtleta[]>([])
+  const [nomesAtletas, setNomesAtletas] = useState<Record<string, string>>({})
+  const [titulosItens, setTitulosItens] = useState<Record<string, string>>({})
 
   // Filtros
   const [atletaId, setAtletaId] = useState("")
@@ -23,11 +29,18 @@ export default function AdminVendas() {
   const [dataFim, setDataFim] = useState("")
 
   useEffect(() => {
-    licenciamentoService
-      .listarTodasTransacoes()
-      .then(data => {
+    Promise.all([
+      licenciamentoService.listarTodasTransacoes(),
+      // Nomes e títulos são só para exibição: se falharem, mostra o ID.
+      atletaService.listarTodasAdmin().catch(() => []),
+      itemAcervoService.listarAdmin().catch(() => []),
+    ])
+      .then(([data, listaAtletas, itens]) => {
         setVendas(data)
         setVendasFiltradas(data)
+        setAtletas(listaAtletas.map(a => ({ id: a.id, nome: a.nome })))
+        setNomesAtletas(Object.fromEntries(listaAtletas.map(a => [a.id, a.nome])))
+        setTitulosItens(Object.fromEntries(itens.map(i => [i.id, i.titulo])))
       })
       .catch((err) => {
         console.error("Erro ao carregar vendas:", err)
@@ -39,10 +52,8 @@ export default function AdminVendas() {
   function aplicarFiltros() {
     let resultado = [...vendas]
 
-    if (atletaId.trim()) {
-      resultado = resultado.filter(v =>
-        v.atletaId.toLowerCase().includes(atletaId.toLowerCase())
-      )
+    if (atletaId) {
+      resultado = resultado.filter(v => v.atletaId === atletaId)
     }
 
     if (statusFiltro !== "TODOS") {
@@ -111,12 +122,11 @@ export default function AdminVendas() {
       {/* Card de Busca */}
       <div className="card-editorial p-5 space-y-4">
         <div className="flex flex-col sm:flex-row gap-3">
-          <input
-            type="text"
+          <SeletorAtleta
+            atletas={atletas}
             value={atletaId}
-            onChange={e => setAtletaId(e.target.value)}
-            placeholder="ID da atleta"
-            className="flex-1 px-3 py-2.5 border border-acl-line rounded-sm text-sm focus:outline-none focus:border-acl-gold-deep"
+            onChange={setAtletaId}
+            rotuloVazio="Todas as atletas"
           />
           <button
             onClick={aplicarFiltros}
@@ -190,8 +200,8 @@ export default function AdminVendas() {
             <thead>
               <tr className="border-b border-acl-line">
                 <th className="text-left p-4 text-xs text-acl-muted">Data</th>
-                <th className="text-left p-4 text-xs text-acl-muted">Atleta ID</th>
-                <th className="text-left p-4 text-xs text-acl-muted">Item ID</th>
+                <th className="text-left p-4 text-xs text-acl-muted">Atleta</th>
+                <th className="text-left p-4 text-xs text-acl-muted">Item</th>
                 <th className="text-right p-4 text-xs text-acl-muted">Valor</th>
                 <th className="text-center p-4 text-xs text-acl-muted">Status</th>
               </tr>
@@ -214,11 +224,11 @@ export default function AdminVendas() {
                         </span>
                       </div>
                     </td>
-                    <td className="p-4">
-                      <code className="text-xs text-acl-muted">{v.atletaId}</code>
+                    <td className="p-4 text-sm text-acl-ink">
+                      {nomesAtletas[v.atletaId] ?? <code className="text-xs text-acl-muted">{v.atletaId}</code>}
                     </td>
-                    <td className="p-4">
-                      <code className="text-xs text-acl-muted">{v.itemAcervoId}</code>
+                    <td className="p-4 text-sm text-acl-ink-soft">
+                      {titulosItens[v.itemAcervoId] ?? <code className="text-xs text-acl-muted">{v.itemAcervoId}</code>}
                     </td>
                     <td className="p-4 text-right">
                       <span className="text-sm text-acl-ink">
@@ -265,10 +275,10 @@ export default function AdminVendas() {
 
                   <div className="space-y-1">
                     <p className="text-xs text-acl-muted">
-                      Atleta: <code>{v.atletaId}</code>
+                      Atleta: {nomesAtletas[v.atletaId] ?? <code>{v.atletaId}</code>}
                     </p>
                     <p className="text-xs text-acl-muted">
-                      Item: <code>{v.itemAcervoId}</code>
+                      Item: {titulosItens[v.itemAcervoId] ?? <code>{v.itemAcervoId}</code>}
                     </p>
                   </div>
 
