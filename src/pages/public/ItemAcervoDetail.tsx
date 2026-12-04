@@ -4,6 +4,7 @@ import { itemAcervoService } from "@/services/itemAcervoService"
 import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
 import { ArrowLeft, ShieldCheck, Download, Info, Tag } from "lucide-react"
 import { cloudinaryImage } from "@/utils/cloudinary"
+import SeloAutenticidade from "@/components/SeloAutenticidade"
 
 export default function ItemAcervoDetail() {
   const { id } = useParams<{ id: string }>()
@@ -158,6 +159,8 @@ export default function ItemAcervoDetail() {
               Solicitar original em alta resolução
             </button>
           </div>
+
+          <SeloAutenticidade item={item} />
 
           {/* Rodapé de Metadados */}
           <div className="grid grid-cols-2 gap-4">

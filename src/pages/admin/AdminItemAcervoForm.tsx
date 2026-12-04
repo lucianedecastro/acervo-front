@@ -5,6 +5,7 @@ import { modalidadeService } from "@/services/modalidadeService"
 import { Modalidade } from "@/types/modalidade"
 import { ItemAcervoCreateDTO, StatusItem, TipoItemAcervo, TIPO_ITEM_LABEL, STATUS_ITEM_LABEL } from "@/types/itemAcervo"
 import { Save, ArrowLeft, ImagePlus, Trash2 } from "lucide-react"
+import SeloBlockchainAdmin from "@/components/SeloBlockchainAdmin"
 
 export default function AdminItemAcervoForm() {
   const navigate = useNavigate()
@@ -282,6 +283,8 @@ export default function AdminItemAcervoForm() {
           )}
         </div>
       </form>
+
+      {isEdit && id && <SeloBlockchainAdmin itemId={id} />}
     </div>
   )
 }
