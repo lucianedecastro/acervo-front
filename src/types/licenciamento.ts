@@ -21,6 +21,8 @@ export interface ResultadoSimulacaoDTO {
 export interface TransacaoLicenciamentoDTO {
   id: string
   itemAcervoId: string
+  /** Título do item (vem da API; ausente se o item foi removido) */
+  itemTitulo?: string | null
   atletaId: string
   valorTotal: number
   valorRepasseAtleta: number

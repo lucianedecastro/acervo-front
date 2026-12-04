@@ -57,7 +57,9 @@ export default function AdminVendas() {
     }
 
     if (statusFiltro !== "TODOS") {
-      resultado = resultado.filter(v => v.status === statusFiltro)
+      resultado = resultado.filter(v =>
+        statusFiltro === STATUS_FINANCEIRO.LIQUIDADA ? estaPaga(v.status) : v.status === statusFiltro
+      )
     }
 
     if (dataInicio) {
@@ -228,7 +230,7 @@ export default function AdminVendas() {
                       {nomesAtletas[v.atletaId] ?? <code className="text-xs text-acl-muted">{v.atletaId}</code>}
                     </td>
                     <td className="p-4 text-sm text-acl-ink-soft">
-                      {titulosItens[v.itemAcervoId] ?? <code className="text-xs text-acl-muted">{v.itemAcervoId}</code>}
+                      {v.itemTitulo ?? titulosItens[v.itemAcervoId] ?? <code className="text-xs text-acl-muted">{v.itemAcervoId}</code>}
                     </td>
                     <td className="p-4 text-right">
                       <span className="text-sm text-acl-ink">
@@ -278,7 +280,7 @@ export default function AdminVendas() {
                       Atleta: {nomesAtletas[v.atletaId] ?? <code>{v.atletaId}</code>}
                     </p>
                     <p className="text-xs text-acl-muted">
-                      Item: {titulosItens[v.itemAcervoId] ?? <code>{v.itemAcervoId}</code>}
+                      Item: {v.itemTitulo ?? titulosItens[v.itemAcervoId] ?? <code>{v.itemAcervoId}</code>}
                     </p>
                   </div>
 

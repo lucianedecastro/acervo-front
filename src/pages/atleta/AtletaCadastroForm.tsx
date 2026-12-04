@@ -1,4 +1,5 @@
 import { useEffect, useState, createContext, useContext } from "react"
+import { mensagemErroPerfil } from "@/utils/erroApi"
 import { useNavigate } from "react-router-dom"
 import { atletaService } from "@/services/atletaService"
 import { modalidadeService } from "@/services/modalidadeService"
@@ -170,8 +171,8 @@ export default function AtletaCadastroForm() {
       })
       alert("Perfil atualizado.")
       navigate("/dashboard/perfil")
-    } catch {
-      setErro("Não foi possível salvar. Confira os campos e tente novamente.")
+    } catch (err) {
+      setErro(mensagemErroPerfil(err))
     } finally {
       setSaving(false)
     }
