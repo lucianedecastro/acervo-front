@@ -25,8 +25,10 @@ export interface TransacaoLicenciamentoDTO {
   valorTotal: number
   valorRepasseAtleta: number
   dataTransacao: string
+  /** PENDENTE_GATEWAY | LIQUIDADA | CANCELADA_GATEWAY | ERRO_GATEWAY */
   status: string
   tipoLicenca: string
+  linkPagamento?: string
 }
 
 export interface ExtratoLicenciamentoDTO {

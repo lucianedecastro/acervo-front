@@ -21,3 +21,12 @@ export function mensagemErroCadastro(err: unknown): string {
 
   return "Não foi possível concluir o cadastro. Tente novamente em instantes."
 }
+
+/**
+ * Mensagem de regra de negócio vinda da API ({ error } ou { message }),
+ * com um texto padrão quando não houver.
+ */
+export function mensagemDeErro(err: unknown, padrao: string): string {
+  const dados = (err as AxiosError<{ error?: string; message?: string }>)?.response?.data
+  return dados?.error || dados?.message || padrao
+}

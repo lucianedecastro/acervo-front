@@ -59,7 +59,7 @@ export default function AtletaDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <div className="bg-acl-ink rounded p-6">
           <Wallet size={22} strokeWidth={1.5} className="text-acl-gold mb-3" aria-hidden="true" />
-          <p className="text-xs text-acl-cream/70 mb-2">Saldo total disponível</p>
+          <p className="text-xs text-acl-cream/70 mb-2">Recebido (licenciamentos pagos)</p>
           <p className="text-2xl sm:text-3xl font-serif text-acl-cream break-words">
             {moeda(data.saldoTotalAtleta)}
           </p>
@@ -67,7 +67,7 @@ export default function AtletaDashboard() {
 
         <div className="card-editorial p-6">
           <ShoppingBag size={22} strokeWidth={1.5} className="text-acl-ink-soft mb-3" aria-hidden="true" />
-          <p className="text-xs text-acl-muted mb-2">Licenciamentos vendidos</p>
+          <p className="text-xs text-acl-muted mb-2">Licenciamentos pagos</p>
           <p className="text-3xl sm:text-4xl font-serif text-acl-ink">{data.totalLicenciamentosVendidos}</p>
         </div>
 

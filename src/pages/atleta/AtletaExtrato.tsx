@@ -2,7 +2,13 @@ import { useEffect, useState } from "react"
 import { licenciamentoService } from "@/services/licenciamentoService"
 import { atletaService } from "@/services/atletaService"
 import { TransacaoLicenciamentoDTO } from "@/types/licenciamento"
-import { DollarSign, Calendar, FileText, CheckCircle, Clock } from "lucide-react"
+import { DollarSign, Calendar, CheckCircle, Clock } from "lucide-react"
+import {
+  classeStatusFinanceiro,
+  estaPaga,
+  estaPendente,
+  rotuloStatusFinanceiro,
+} from "@/utils/statusFinanceiro"
 
 export default function AtletaExtrato() {
   const [transacoes, setTransacoes] = useState<TransacaoLicenciamentoDTO[]>([])
@@ -29,13 +35,18 @@ export default function AtletaExtrato() {
     carregar()
   }, [])
 
-  const saldo = transacoes.reduce((acc, t) => acc + t.valorRepasseAtleta, 0)
+  // Recebido = só vendas pagas. Pendentes aparecem à parte como "a receber";
+  // canceladas e com erro não entram em nenhum dos dois.
+  const saldo = transacoes
+    .filter(t => estaPaga(t.status))
+    .reduce((acc, t) => acc + t.valorRepasseAtleta, 0)
+  const aReceber = transacoes
+    .filter(t => estaPendente(t.status))
+    .reduce((acc, t) => acc + t.valorRepasseAtleta, 0)
 
   const moeda = (valor: number) =>
     valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
 
-  const estiloStatus = (status: string) =>
-    status === "APROVADO" ? "bg-green-50 text-green-700" : "bg-acl-gold/15 text-acl-gold-text"
 
   if (loading) {
     return (
@@ -63,12 +74,24 @@ export default function AtletaExtrato() {
         <p className="text-acl-muted text-sm mt-1">Atleta: {nomeAtleta}</p>
       </div>
 
-      <div className="bg-acl-ink rounded p-6">
-        <div className="flex items-center gap-2 mb-2">
-          <DollarSign size={22} strokeWidth={1.5} className="text-acl-gold" aria-hidden="true" />
-          <p className="text-xs text-acl-cream/70">Saldo total</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="bg-acl-ink rounded p-6">
+          <div className="flex items-center gap-2 mb-2">
+            <DollarSign size={22} strokeWidth={1.5} className="text-acl-gold" aria-hidden="true" />
+            <p className="text-xs text-acl-cream/70">Recebido</p>
+          </div>
+          <p className="text-3xl sm:text-4xl font-serif text-acl-gold">{moeda(saldo)}</p>
+          <p className="text-xs text-acl-cream/50 mt-2">Repasses de licenciamentos já pagos</p>
         </div>
-        <p className="text-3xl sm:text-4xl font-serif text-acl-gold">{moeda(saldo)}</p>
+
+        <div className="card-editorial p-6">
+          <div className="flex items-center gap-2 mb-2">
+            <Clock size={20} strokeWidth={1.5} className="text-acl-gold-text" aria-hidden="true" />
+            <p className="text-xs text-acl-muted">A receber</p>
+          </div>
+          <p className="text-3xl sm:text-4xl font-serif text-acl-ink">{moeda(aReceber)}</p>
+          <p className="text-xs text-acl-muted mt-2">Licenciamentos aguardando pagamento</p>
+        </div>
       </div>
 
       {transacoes.length === 0 ? (
@@ -108,11 +131,11 @@ export default function AtletaExtrato() {
                     <td className="p-4 text-right text-sm text-acl-ink">{moeda(t.valorTotal)}</td>
                     <td className="p-4 text-right font-serif text-base text-green-700">{moeda(t.valorRepasseAtleta)}</td>
                     <td className="p-4 text-center">
-                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs ${estiloStatus(t.status)}`}>
-                        {t.status === "APROVADO"
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs ${classeStatusFinanceiro(t.status)}`}>
+                        {estaPaga(t.status)
                           ? <CheckCircle size={12} aria-hidden="true" />
                           : <Clock size={12} aria-hidden="true" />}
-                        {t.status}
+                        {rotuloStatusFinanceiro(t.status)}
                       </span>
                     </td>
                   </tr>
@@ -129,7 +152,7 @@ export default function AtletaExtrato() {
                     <p className="text-xs text-acl-muted mb-1">Data</p>
                     <p className="text-sm text-acl-ink">{new Date(t.dataTransacao).toLocaleDateString("pt-BR")}</p>
                   </div>
-                  <span className={`px-2 py-1 rounded-sm text-[11px] ${estiloStatus(t.status)}`}>{t.status}</span>
+                  <span className={`px-2 py-1 rounded-sm text-[11px] ${classeStatusFinanceiro(t.status)}`}>{rotuloStatusFinanceiro(t.status)}</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-sm">

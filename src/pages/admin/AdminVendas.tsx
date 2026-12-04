@@ -2,12 +2,13 @@ import { useEffect, useState } from "react"
 import { licenciamentoService } from "@/services/licenciamentoService"
 import { TransacaoLicenciamentoDTO } from "@/types/licenciamento"
 import { DollarSign, Search, Calendar, CheckCircle, X } from "lucide-react"
+import {
+  STATUS_FINANCEIRO,
+  classeStatusFinanceiro,
+  estaPaga,
+  rotuloStatusFinanceiro,
+} from "@/utils/statusFinanceiro"
 
-const statusLabel: Record<string, string> = {
-  APROVADO: "Aprovado",
-  PENDENTE: "Pendente",
-  CANCELADO: "Cancelado",
-}
 
 export default function AdminVendas() {
   const [vendas, setVendas] = useState<TransacaoLicenciamentoDTO[]>([])
@@ -56,7 +57,7 @@ export default function AdminVendas() {
 
     if (dataFim) {
       resultado = resultado.filter(v =>
-        new Date(v.dataTransacao) <= new Date(dataFim)
+        new Date(v.dataTransacao) <= new Date(`${dataFim}T23:59:59`)
       )
     }
 
@@ -90,7 +91,10 @@ export default function AdminVendas() {
     )
   }
 
-  const totalVendas = vendasFiltradas.reduce((acc, v) => acc + v.valorTotal, 0)
+  // Faturado = só o que foi pago; pendentes, canceladas e com erro não são receita.
+  const totalVendas = vendasFiltradas
+    .filter(v => estaPaga(v.status))
+    .reduce((acc, v) => acc + v.valorTotal, 0)
 
   return (
     <div className="space-y-6">
@@ -131,9 +135,10 @@ export default function AdminVendas() {
             className="px-3 py-2 border border-acl-line rounded-sm text-sm bg-white focus:outline-none focus:border-acl-gold-deep"
           >
             <option value="TODOS">Todos os status</option>
-            <option value="APROVADO">Aprovado</option>
-            <option value="PENDENTE">Pendente</option>
-            <option value="CANCELADO">Cancelado</option>
+            <option value={STATUS_FINANCEIRO.LIQUIDADA}>Pago</option>
+            <option value={STATUS_FINANCEIRO.PENDENTE_GATEWAY}>Aguardando pagamento</option>
+            <option value={STATUS_FINANCEIRO.CANCELADA_GATEWAY}>Cancelado</option>
+            <option value={STATUS_FINANCEIRO.ERRO_GATEWAY}>Erro na cobrança</option>
           </select>
 
           <input
@@ -174,7 +179,7 @@ export default function AdminVendas() {
           {totalVendas.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
         </p>
         <p className="text-xs text-acl-cream/50 mt-2">
-          {vendasFiltradas.length} transação(ões) encontrada(s)
+          Só vendas pagas · {vendasFiltradas.length} transação(ões) na lista
         </p>
       </div>
 
@@ -222,10 +227,10 @@ export default function AdminVendas() {
                     </td>
                     <td className="p-4 text-center">
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs ${
-                        v.status === "APROVADO" ? "bg-green-50 text-green-700" : "bg-acl-gold/15 text-acl-gold-text"
+                        classeStatusFinanceiro(v.status)
                       }`}>
-                        <CheckCircle size={12} />
-                        {statusLabel[v.status] ?? v.status}
+                        {estaPaga(v.status) && <CheckCircle size={12} aria-hidden="true" />}
+                        {rotuloStatusFinanceiro(v.status)}
                       </span>
                     </td>
                   </tr>
@@ -252,9 +257,9 @@ export default function AdminVendas() {
                       </span>
                     </div>
                     <span className={`px-2 py-1 rounded-sm text-[11px] ${
-                      v.status === "APROVADO" ? "bg-green-50 text-green-700" : "bg-acl-gold/15 text-acl-gold-text"
+                      classeStatusFinanceiro(v.status)
                     }`}>
-                      {statusLabel[v.status] ?? v.status}
+                      {rotuloStatusFinanceiro(v.status)}
                     </span>
                   </div>
 
