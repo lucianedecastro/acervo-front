@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   Trophy,
   Users,
+  Milestone,
   DollarSign,
   FileText,
   Calculator,
@@ -175,6 +176,11 @@ export default function LayoutAdmin() {
           <NavLink to="/admin/atletas" className={navLinkClass} title="Atletas" onClick={closeMobileSidebar}>
             <Users size={17} />
             {showLabels && <span>Atletas</span>}
+          </NavLink>
+
+          <NavLink to="/admin/pioneiras" className={navLinkClass} title="Pioneiras" onClick={closeMobileSidebar}>
+            <Milestone size={17} />
+            {showLabels && <span>Pioneiras</span>}
           </NavLink>
 
           <NavLink to="/admin/licenciamentos" end className={navLinkClass} title="Vendas" onClick={closeMobileSidebar}>

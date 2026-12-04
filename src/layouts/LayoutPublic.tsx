@@ -19,6 +19,7 @@ export default function LayoutPublic() {
   const navLinks = [
     { to: "/modalidades", label: "Modalidades" },
     { to: "/atletas", label: "Atletas" },
+    { to: "/pioneiras", label: "Pioneiras" },
     { to: "/sobre", label: "Sobre" },
     { to: "/arquitetura", label: "Arquitetura" },
   ]

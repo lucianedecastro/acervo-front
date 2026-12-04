@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-import { Trophy, BookOpen, Scale, Users } from 'lucide-react'
+import { Trophy, BookOpen, Scale, Users, Milestone } from 'lucide-react'
 import { useEffect } from 'react'
 import AOS from 'aos'
 
@@ -57,7 +57,7 @@ export default function Home() {
             <div className="w-12 h-px bg-acl-gold-deep mx-auto" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
             <Link
               to="/atletas"
               className="card-editorial p-7 hover:border-acl-gold-deep transition-colors"
@@ -71,6 +71,18 @@ export default function Home() {
               </p>
             </Link>
 
+            <Link
+              to="/pioneiras"
+              className="card-editorial p-7 hover:border-acl-gold-deep transition-colors"
+              data-aos="fade-up"
+              data-aos-delay="40"
+            >
+              <Milestone size={28} strokeWidth={1.5} className="mb-4 text-acl-gold-text" />
+              <h3 className="font-serif text-lg text-acl-ink mb-2">Pioneiras</h3>
+              <p className="text-sm text-acl-muted leading-relaxed">
+                As primeiras vezes do esporte feminino brasileiro, em linha do tempo.
+              </p>
+            </Link>
             <Link
               to="/modalidades"
               className="card-editorial p-7 hover:border-acl-gold-deep transition-colors"
