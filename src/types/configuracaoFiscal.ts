@@ -7,13 +7,17 @@ export interface ConfiguracaoFiscal {
   id: string;
   percentualRepasseAtleta: number;      // Ex: 0.85 (Imagem 13)
   percentualComissaoPlataforma: number; // Ex: 0.15 (Imagem 13)
+  taxaPreservacaoHistorica?: number;
+  custoFixoBlockchain?: number;
   observacaoLegal: string;
-  atualizadoEm: string;                 // Data ISO (Imagem 13)
+  atualizadoEm: string | null;          // null = padrão do sistema, nunca salvo
   atualizadoPor: string;
 }
 
 export interface ConfiguracaoFiscalDTO {
   percentualRepasseAtleta: number;
   percentualComissaoPlataforma: number;
+  taxaPreservacaoHistorica?: number;
+  custoFixoBlockchain?: number;
   observacaoLegal: string;
 }

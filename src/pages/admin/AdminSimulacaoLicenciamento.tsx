@@ -4,6 +4,7 @@ import { itemAcervoService } from "@/services/itemAcervoService"
 import { ResultadoSimulacaoDTO, SimulacaoLicenciamentoDTO } from "@/types/licenciamento"
 import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
 import { Calculator, CheckCircle } from "lucide-react"
+import { mensagemDeErro } from "@/utils/erroApi"
 
 export default function AdminSimulacaoLicenciamento() {
   const [itens, setItens] = useState<ItemAcervoResponseDTO[]>([])
@@ -31,8 +32,9 @@ export default function AdminSimulacaoLicenciamento() {
   function handleItemChange(id: string) {
     setItemAcervoId(id)
     const item = itens.find((i) => i.id === id)
-    const atletaRelacionado = (item as unknown as { atletaId?: string })?.atletaId ?? ""
-    setAtletaId(atletaRelacionado)
+    // O item guarda uma lista (atletasIds). Por enquanto o split vai para a
+    // primeira atleta vinculada; divisão entre várias é decisão pendente.
+    setAtletaId(item?.atletasIds?.[0] ?? "")
   }
 
   async function handleSimular(e: React.FormEvent) {
@@ -58,7 +60,7 @@ export default function AdminSimulacaoLicenciamento() {
       setResultado(data)
     } catch (err) {
       console.error(err)
-      setError("Erro ao realizar a simulação.")
+      setError(mensagemDeErro(err, "Erro ao realizar a simulação."))
     } finally {
       setLoading(false)
     }
@@ -92,7 +94,7 @@ export default function AdminSimulacaoLicenciamento() {
               <option value="">Selecione...</option>
               {itens.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.titulo} — {(item as any).atletaNome}
+                  {item.titulo}
                 </option>
               ))}
             </select>
@@ -174,7 +176,7 @@ export default function AdminSimulacaoLicenciamento() {
 
                 <div className="bg-acl-cream rounded-sm p-4">
                   <p className="text-xs text-acl-muted mb-1">Chave Pix</p>
-                  <p className="text-sm text-acl-ink-soft break-all">{resultado.chavePixAtleta}</p>
+                  <p className="text-sm text-acl-ink-soft break-all">{resultado.chavePixAtleta || "Não informada"}</p>
                 </div>
               </div>
             </div>

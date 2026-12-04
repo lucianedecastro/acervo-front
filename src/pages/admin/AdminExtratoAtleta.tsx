@@ -81,14 +81,14 @@ export default function AdminExtratoAtleta() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="bg-acl-cream rounded-sm p-5">
-              <p className="text-xs text-acl-muted mb-2">Saldo total</p>
+              <p className="text-xs text-acl-muted mb-2">Repasse recebido (vendas pagas)</p>
               <p className="text-2xl font-serif text-acl-gold-text">
                 {extrato.saldoTotal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
               </p>
             </div>
 
             <div className="bg-acl-cream rounded-sm p-5">
-              <p className="text-xs text-acl-muted mb-2">Volume bruto</p>
+              <p className="text-xs text-acl-muted mb-2">Volume bruto pago</p>
               <p className="text-2xl font-serif text-acl-ink">
                 {volumeBruto.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
               </p>

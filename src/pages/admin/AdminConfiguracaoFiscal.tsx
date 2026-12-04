@@ -20,8 +20,8 @@ export default function AdminConfiguracaoFiscal() {
         setError(null)
         const data = await configuracaoFiscalService.buscar()
         setConfig(data)
-        setRepasseAtleta(data.percentualRepasseAtleta * 100)
-        setComissaoPlataforma(data.percentualComissaoPlataforma * 100)
+        setRepasseAtleta(Math.round(data.percentualRepasseAtleta * 10000) / 100)
+        setComissaoPlataforma(Math.round(data.percentualComissaoPlataforma * 10000) / 100)
         setObservacaoLegal(data.observacaoLegal || "")
       } catch (err) {
         console.error("Erro ao carregar configurações fiscais:", err)
@@ -36,7 +36,9 @@ export default function AdminConfiguracaoFiscal() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
 
-    if (repasseAtleta + comissaoPlataforma !== 100) {
+    // Compara em centésimos de ponto percentual: 85.1 + 14.9 em ponto
+    // flutuante dá 99.99999..., o que recusava valores válidos.
+    if (Math.round(repasseAtleta * 100) + Math.round(comissaoPlataforma * 100) !== 10000) {
       alert("A soma do repasse e da comissão deve ser exatamente 100%.")
       return
     }
@@ -44,8 +46,11 @@ export default function AdminConfiguracaoFiscal() {
     setSaving(true)
 
     const payload: ConfiguracaoFiscalDTO = {
-      percentualRepasseAtleta: repasseAtleta / 100,
-      percentualComissaoPlataforma: comissaoPlataforma / 100,
+      percentualRepasseAtleta: Math.round(repasseAtleta * 100) / 10000,
+      percentualComissaoPlataforma: Math.round(comissaoPlataforma * 100) / 10000,
+      // Preservados como estão: ainda não entram no cálculo (ver plano P1).
+      taxaPreservacaoHistorica: config?.taxaPreservacaoHistorica ?? 0,
+      custoFixoBlockchain: config?.custoFixoBlockchain ?? 0,
       observacaoLegal,
     }
 
@@ -134,7 +139,9 @@ export default function AdminConfiguracaoFiscal() {
         <div className="bg-acl-cream rounded-sm p-4">
           <p className="text-xs text-acl-muted mb-2">Informações do sistema</p>
           <p className="text-xs text-acl-ink-soft">
-            Última atualização: {config?.atualizadoEm ? new Date(config.atualizadoEm).toLocaleString("pt-BR") : "N/A"}
+            Última atualização: {config?.atualizadoEm
+              ? new Date(config.atualizadoEm).toLocaleString("pt-BR")
+              : "nunca salva (usando o padrão 85% / 15%)"}
           </p>
           <p className="text-xs text-acl-ink-soft">
             Por: {config?.atualizadoPor || "Sistema"}

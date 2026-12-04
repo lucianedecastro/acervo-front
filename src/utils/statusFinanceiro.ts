@@ -1,0 +1,34 @@
+/* =====================================================
+   Status financeiro das transações (espelha o backend:
+   model/StatusFinanceiro.java). Só LIQUIDADA é dinheiro recebido.
+   ===================================================== */
+
+export const STATUS_FINANCEIRO = {
+  PENDENTE_GATEWAY: "PENDENTE_GATEWAY",
+  LIQUIDADA: "LIQUIDADA",
+  CANCELADA_GATEWAY: "CANCELADA_GATEWAY",
+  ERRO_GATEWAY: "ERRO_GATEWAY",
+} as const
+
+export const statusFinanceiroLabel: Record<string, string> = {
+  PENDENTE_GATEWAY: "Aguardando pagamento",
+  LIQUIDADA: "Pago",
+  CANCELADA_GATEWAY: "Cancelado",
+  ERRO_GATEWAY: "Erro na cobrança",
+}
+
+export const statusFinanceiroClasse: Record<string, string> = {
+  PENDENTE_GATEWAY: "bg-acl-gold/15 text-acl-gold-text",
+  LIQUIDADA: "bg-green-50 text-green-700",
+  CANCELADA_GATEWAY: "bg-acl-line/60 text-acl-muted",
+  ERRO_GATEWAY: "bg-acl-wine/10 text-acl-wine",
+}
+
+export const rotuloStatusFinanceiro = (status: string) =>
+  statusFinanceiroLabel[status] ?? status
+
+export const classeStatusFinanceiro = (status: string) =>
+  statusFinanceiroClasse[status] ?? "bg-acl-gold/15 text-acl-gold-text"
+
+export const estaPaga = (status: string) => status === STATUS_FINANCEIRO.LIQUIDADA
+export const estaPendente = (status: string) => status === STATUS_FINANCEIRO.PENDENTE_GATEWAY
