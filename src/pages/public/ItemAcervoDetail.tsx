@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
-import { useParams, useNavigate } from "react-router-dom"
+import { useParams, useNavigate, Link } from "react-router-dom"
 import { itemAcervoService } from "@/services/itemAcervoService"
-import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
+import { ItemAcervoResponseDTO, TIPO_ITEM_LABEL } from "@/types/itemAcervo"
+import { modalidadeService } from "@/services/modalidadeService"
 import { ArrowLeft, ShieldCheck, Download, Info, Tag } from "lucide-react"
 import { cloudinaryImage } from "@/utils/cloudinary"
 import SeloAutenticidade from "@/components/SeloAutenticidade"
@@ -11,6 +12,7 @@ export default function ItemAcervoDetail() {
   const navigate = useNavigate()
   const [item, setItem] = useState<ItemAcervoResponseDTO | null>(null)
   const [loading, setLoading] = useState(true)
+  const [modalidade, setModalidade] = useState<{ nome: string; slug?: string } | null>(null)
 
   useEffect(() => {
     async function carregarItem() {
@@ -18,6 +20,13 @@ export default function ItemAcervoDetail() {
       try {
         const data = await itemAcervoService.obterPorId(id)
         setItem(data)
+        if (data.modalidadeId) {
+          // Nome real da modalidade do item (o acervo cobre todas as modalidades)
+          modalidadeService
+            .buscarPorId(data.modalidadeId)
+            .then((m) => setModalidade({ nome: m.nome, slug: m.slug }))
+            .catch(() => setModalidade(null))
+        }
       } catch (error) {
         console.error("Erro ao carregar detalhes:", error)
       } finally {
@@ -118,11 +127,20 @@ export default function ItemAcervoDetail() {
         <div className="space-y-6">
           <header className="space-y-4">
             <div className="flex flex-wrap gap-2">
+              {modalidade?.slug ? (
+                <Link
+                  to={`/modalidades/${modalidade.slug}`}
+                  className="inline-block border border-acl-line bg-white px-3 py-1 text-xs text-acl-ink-soft hover:border-acl-gold-deep hover:text-acl-gold-text transition-colors"
+                >
+                  {modalidade.nome}
+                </Link>
+              ) : (
+                <span className="inline-block border border-acl-line bg-white px-3 py-1 text-xs text-acl-ink-soft">
+                  {modalidade?.nome || "História esportiva"}
+                </span>
+              )}
               <span className="inline-block border border-acl-line bg-white px-3 py-1 text-xs text-acl-ink-soft">
-                {item.modalidadeId ? "Futebol feminino" : "História esportiva"}
-              </span>
-              <span className="inline-block border border-acl-line bg-white px-3 py-1 text-xs text-acl-ink-soft">
-                Doc / {item.tipo || "Fotografia"}
+                {item.tipo ? TIPO_ITEM_LABEL[item.tipo] ?? item.tipo : "Foto"}
               </span>
             </div>
 
