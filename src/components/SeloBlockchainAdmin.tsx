@@ -24,6 +24,7 @@ export default function SeloBlockchainAdmin({ itemId }: { itemId: string }) {
   const [item, setItem] = useState<ItemAcervoResponseDTO | null>(null)
   const [servidor, setServidor] = useState<StatusSeloServidor | null>(null)
   const [registrando, setRegistrando] = useState(false)
+  const [gerandoHash, setGerandoHash] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
   const carregar = useCallback(async () => {
@@ -56,12 +57,25 @@ export default function SeloBlockchainAdmin({ itemId }: { itemId: string }) {
     }
   }
 
+  async function gerarHash() {
+    setGerandoHash(true)
+    setErro(null)
+    try {
+      setItem(await itemAcervoService.gerarHashFotoAtual(itemId))
+    } catch (err) {
+      setErro(mensagemErroSelo(err))
+    } finally {
+      setGerandoHash(false)
+    }
+  }
+
   if (!item || !servidor) {
     return erro ? <p className="text-sm text-acl-wine">{erro}</p> : null
   }
 
   const status = item.statusBlockchain ?? "NAO_REGISTRADO"
   const temFoto = Boolean(item.blockchainContentHash)
+  const temFotoSemHash = !temFoto && (item.fotos?.length ?? 0) > 0
   const podeRegistrar = servidor.configurado && temFoto && status !== "REGISTRADO"
 
   return (
@@ -93,10 +107,28 @@ export default function SeloBlockchainAdmin({ itemId }: { itemId: string }) {
         </p>
       )}
 
-      {servidor.configurado && !temFoto && status !== "REGISTRADO" && (
-        <p className="text-xs text-acl-muted bg-acl-cream p-3 rounded-sm">
-          Envie uma foto para este item antes de registrar o selo.
-        </p>
+      {!temFoto && status !== "REGISTRADO" && status !== "PENDENTE" && (
+        temFotoSemHash ? (
+          <div className="text-xs text-acl-muted bg-acl-cream p-3 rounded-sm space-y-3">
+            <p>
+              Este item já tem foto, mas ela foi enviada antes do cálculo da impressão digital.
+              Gere a impressão digital da foto atual para poder registrar o selo. A foto não é alterada.
+            </p>
+            <button
+              type="button"
+              onClick={gerarHash}
+              disabled={gerandoHash}
+              className="btn-secondary-light flex items-center gap-2 disabled:opacity-50"
+            >
+              {gerandoHash && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+              {gerandoHash ? "Calculando..." : "Gerar impressão digital da foto atual"}
+            </button>
+          </div>
+        ) : (
+          <p className="text-xs text-acl-muted bg-acl-cream p-3 rounded-sm">
+            Envie uma foto para este item antes de registrar o selo.
+          </p>
+        )
       )}
 
       {status === "PENDENTE" && (

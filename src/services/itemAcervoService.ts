@@ -135,6 +135,17 @@ export const itemAcervoService = {
   },
 
   /**
+   * Calcula a impressão digital (hash) da foto que o item já tem (ADMIN)
+   * - Para itens com foto enviada antes do cálculo de hash no upload
+   */
+  async gerarHashFotoAtual(itemId: string): Promise<ItemAcervoResponseDTO> {
+    const response = await api.post(`/acervo/${itemId}/gerar-hash`, null, {
+      timeout: 90000,
+    })
+    return response.data
+  },
+
+  /**
    * Informa se a conexão com a blockchain está configurada no servidor (ADMIN)
    */
   async statusSelo(): Promise<StatusSeloServidor> {
