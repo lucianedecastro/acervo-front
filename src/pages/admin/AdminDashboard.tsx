@@ -97,6 +97,12 @@ export default function AdminDashboard() {
               currency: "BRL",
             })}
           </p>
+          {(stats.totalTaxasGateway ?? 0) > 0 && (
+            <p className="text-xs text-acl-cream/60 mt-2">
+              Tarifas do Asaas: {(stats.totalTaxasGateway ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              {" · "}Líquido: {(stats.totalLiquidoPlataforma ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+            </p>
+          )}
         </div>
       </div>
     </div>

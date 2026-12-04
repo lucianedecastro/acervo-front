@@ -58,6 +58,7 @@ import AdminAtletas from "@/pages/admin/AdminAtletas"
 import AtletaForm from "@/pages/admin/AtletaForm"
 import AdminConfiguracaoFiscal from "@/pages/admin/AdminConfiguracaoFiscal"
 import AdminContratos from "@/pages/admin/AdminContratos"
+import AdminRecebimentos from "@/pages/admin/AdminRecebimentos"
 import AdminVendas from "@/pages/admin/AdminVendas"
 import AdminSimulacaoLicenciamento from "@/pages/admin/AdminSimulacaoLicenciamento"
 import AdminExtratoAtleta from "@/pages/admin/AdminExtratoAtleta"
@@ -190,6 +191,7 @@ export function AppRoutes() {
 
         {/* Jurídico */}
         <Route path="contratos" element={<AdminContratos />} />
+        <Route path="recebimentos" element={<AdminRecebimentos />} />
 
         {/* Fiscal */}
         <Route
