@@ -10,6 +10,7 @@ import {
   Calculator,
   Scale,
   FileSignature,
+  UserCheck,
   Wallet,
   Eye,
   LogOut,
@@ -183,6 +184,11 @@ export default function LayoutAdmin() {
           <NavLink to="/admin/contratos" className={navLinkClass} title="Contratos" onClick={closeMobileSidebar}>
             <FileSignature size={17} />
             {showLabels && <span>Contratos</span>}
+          </NavLink>
+
+          <NavLink to="/admin/autorizacoes-imagem" className={navLinkClass} title="Autorizações" onClick={closeMobileSidebar}>
+            <UserCheck size={17} />
+            {showLabels && <span>Autorizações</span>}
           </NavLink>
 
           <NavLink to="/admin/pioneiras" className={navLinkClass} title="Pioneiras" onClick={closeMobileSidebar}>
