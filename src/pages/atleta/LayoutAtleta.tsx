@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Outlet, useNavigate, NavLink } from "react-router-dom"
 import { useAuth } from "@/auth/AuthContext"
-import { LayoutDashboard, User, FileText, Eye, LogOut, Menu, X, PenLine } from "lucide-react"
+import { LayoutDashboard, User, FileText, Eye, LogOut, Menu, X, PenLine, FileSignature } from "lucide-react"
 
 export default function LayoutAtleta() {
   const navigate = useNavigate()
@@ -33,6 +33,9 @@ export default function LayoutAtleta() {
       </NavLink>
       <NavLink to="/dashboard/extrato" className={navLinkClass} onClick={() => setMenuAberto(false)}>
         <FileText size={16} aria-hidden="true" /> Extrato
+      </NavLink>
+      <NavLink to="/dashboard/contrato" className={navLinkClass} onClick={() => setMenuAberto(false)}>
+        <FileSignature size={16} aria-hidden="true" /> Contrato
       </NavLink>
       <NavLink to="/" className={navLinkClass} onClick={() => setMenuAberto(false)}>
         <Eye size={16} aria-hidden="true" /> Ver site

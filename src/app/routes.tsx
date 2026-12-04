@@ -46,6 +46,7 @@ import AtletaCadastroForm from "@/pages/atleta/AtletaCadastroForm"
 import AtletaDashboard from "@/pages/atleta/AtletaDashboard"
 import AtletaPerfil from "@/pages/atleta/AtletaPerfil"
 import AtletaExtrato from "@/pages/atleta/AtletaExtrato"
+import AtletaContrato from "@/pages/atleta/AtletaContrato"
 
 /* ======================
    Admin
@@ -56,6 +57,7 @@ import ModalidadeForm from "@/pages/admin/ModalidadeForm"
 import AdminAtletas from "@/pages/admin/AdminAtletas"
 import AtletaForm from "@/pages/admin/AtletaForm"
 import AdminConfiguracaoFiscal from "@/pages/admin/AdminConfiguracaoFiscal"
+import AdminContratos from "@/pages/admin/AdminContratos"
 import AdminVendas from "@/pages/admin/AdminVendas"
 import AdminSimulacaoLicenciamento from "@/pages/admin/AdminSimulacaoLicenciamento"
 import AdminExtratoAtleta from "@/pages/admin/AdminExtratoAtleta"
@@ -124,6 +126,7 @@ export function AppRoutes() {
         {/* Perfil e financeiro */}
         <Route path="perfil" element={<AtletaPerfil />} />
         <Route path="extrato" element={<AtletaExtrato />} />
+        <Route path="contrato" element={<AtletaContrato />} />
       </Route>
 
       {/* =====================================================
@@ -184,6 +187,9 @@ export function AppRoutes() {
           path="licenciamentos/extratos"
           element={<AdminExtratoAtleta />}
         />
+
+        {/* Jurídico */}
+        <Route path="contratos" element={<AdminContratos />} />
 
         {/* Fiscal */}
         <Route
