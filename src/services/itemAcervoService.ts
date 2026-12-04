@@ -6,7 +6,8 @@
 import api from "@/services/api"
 import {
   ItemAcervoResponseDTO,
-  ItemAcervoCreateDTO
+  ItemAcervoCreateDTO,
+  StatusSeloServidor
 } from "@/types/itemAcervo"
 
 export const itemAcervoService = {
@@ -115,6 +116,30 @@ export const itemAcervoService = {
    */
   async publicar(itemId: string): Promise<void> {
     await api.post(`/acervo/${itemId}/publicar`)
+  },
+
+  /* ======================
+     SELO INSTITUCIONAL (BLOCKCHAIN)
+     ====================== */
+
+  /**
+   * Registra o selo do item na blockchain (ADMIN)
+   * - Se o selo estiver PENDENTE, só consulta a confirmação (não paga de novo)
+   * - Pode levar até ~1 minuto esperando a rede confirmar
+   */
+  async registrarSelo(itemId: string): Promise<ItemAcervoResponseDTO> {
+    const response = await api.post(`/acervo/${itemId}/registrar-blockchain`, null, {
+      timeout: 120000,
+    })
+    return response.data
+  },
+
+  /**
+   * Informa se a conexão com a blockchain está configurada no servidor (ADMIN)
+   */
+  async statusSelo(): Promise<StatusSeloServidor> {
+    const response = await api.get("/acervo/admin/selo/status")
+    return response.data
   },
 
   /* ======================

@@ -86,6 +86,27 @@ export const STATUS_ITEM_LABEL: Record<StatusItem, string> = {
 }
 
 /* ==========================
+   Selo institucional (blockchain)
+   ========================== */
+export type StatusBlockchain =
+  | "NAO_REGISTRADO"
+  | "PENDENTE"
+  | "REGISTRADO"
+  | "FALHA_REGISTRO"
+
+export const STATUS_SELO_LABEL: Record<StatusBlockchain, string> = {
+  NAO_REGISTRADO: "Sem selo",
+  PENDENTE: "Aguardando confirmação da rede",
+  REGISTRADO: "Selo registrado",
+  FALHA_REGISTRO: "Falha no último registro",
+}
+
+export interface StatusSeloServidor {
+  configurado: boolean
+  rede: string
+}
+
+/* ==========================
    DTO de criação / edição
    ========================== */
 export interface ItemAcervoCreateDTO {
@@ -152,6 +173,19 @@ export interface ItemAcervoResponseDTO {
   fontePesquisa?: string
   linkFontePesquisa?: string
   dominioPublico?: boolean
+
+  /* Selo institucional (blockchain) */
+  blockchainTxId?: string
+  dataRegistroBlockchain?: string
+  statusBlockchain?: StatusBlockchain
+  /** SHA-256 do arquivo da foto selada */
+  blockchainContentHash?: string
+  /** Hash gravado na transação (fórmula pública) */
+  blockchainHashRegistrado?: string
+  blockchainFotoPublicId?: string
+  blockchainRede?: string
+  blockchainExplorerUrl?: string
+
   criadoEm: string
   atualizadoEm: string
 }
