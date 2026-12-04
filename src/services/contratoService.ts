@@ -1,5 +1,5 @@
 import api from "@/services/api"
-import { ConfiguracaoJuridica, ContratoAtleta, ValidacaoContratoDTO } from "@/types/contrato"
+import { ContratoAtleta, ValidacaoContratoDTO } from "@/types/contrato"
 
 function formArquivo(arquivo: File) {
   const form = new FormData()
@@ -46,13 +46,5 @@ export const contratoService = {
 
   async selar(atletaId: string): Promise<ContratoAtleta> {
     return (await api.post<ContratoAtleta>(`/atletas/${atletaId}/contrato/selo`)).data
-  },
-
-  async configuracao(): Promise<ConfiguracaoJuridica> {
-    return (await api.get<ConfiguracaoJuridica>("/configuracoes/juridico")).data
-  },
-
-  async definirExigencia(exigirContratoParaExibicao: boolean): Promise<ConfiguracaoJuridica> {
-    return (await api.put<ConfiguracaoJuridica>("/configuracoes/juridico", { exigirContratoParaExibicao })).data
   },
 }

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { contratoService } from "@/services/contratoService"
 import {
-  ConfiguracaoJuridica,
   ContratoAtleta,
   SignatarioContrato,
   StatusContrato,
@@ -19,7 +18,7 @@ import {
   dataHora,
 } from "@/utils/contrato"
 import {
-  FileSignature, ShieldCheck, ExternalLink, Upload, ChevronDown, ChevronUp, Link2, Download, Search,
+  FileSignature, Info, ExternalLink, Upload, ChevronDown, ChevronUp, Link2, Download, Search,
 } from "lucide-react"
 
 const ORDEM_FILTROS: (StatusContrato | "TODOS")[] = [
@@ -400,20 +399,16 @@ function MotivoRecusa({ id, motivo, setMotivo, ocupado, onConfirmar, onCancelar 
 
 export default function AdminContratos() {
   const [contratos, setContratos] = useState<ContratoAtleta[]>([])
-  const [config, setConfig] = useState<ConfiguracaoJuridica | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [filtro, setFiltro] = useState<StatusContrato | "TODOS">("AGUARDANDO_VALIDACAO")
   const [busca, setBusca] = useState("")
   const [aberta, setAberta] = useState<string | null>(null)
-  const [confirmandoChave, setConfirmandoChave] = useState(false)
-  const [salvandoChave, setSalvandoChave] = useState(false)
 
   useEffect(() => {
-    Promise.all([contratoService.listar(), contratoService.configuracao()])
-      .then(([lista, cfg]) => {
+    contratoService.listar()
+      .then(lista => {
         setContratos(lista)
-        setConfig(cfg)
         // Abre na aba que tem algo; se nada aguarda validação, mostra todas.
         if (!lista.some(c => c.status === "AGUARDANDO_VALIDACAO")) setFiltro("TODOS")
       })
@@ -433,26 +428,12 @@ export default function AdminContratos() {
       (filtro === "TODOS" || c.status === filtro) && (!termo || semAcento(c.nome ?? "").includes(termo)))
   }, [contratos, filtro, busca])
 
-  const semContratoValidado = contratos.length - (contagem.VALIDADO ?? 0)
-
-  async function alternarExigencia(ligar: boolean) {
-    setSalvandoChave(true)
-    try {
-      setConfig(await contratoService.definirExigencia(ligar))
-      setConfirmandoChave(false)
-    } catch (err) {
-      setError(mensagemDeErro(err, "Não foi possível salvar a exigência."))
-    } finally {
-      setSalvandoChave(false)
-    }
-  }
+  const precisamDeContrato = contratos.filter(c => c.itensParaLicenciamento > 0 && c.status !== "VALIDADO").length
 
   const atualizar = (novo: ContratoAtleta) =>
     setContratos(lista => lista.map(c => (c.atletaId === novo.atletaId ? novo : c)))
 
   if (loading) return <p className="text-sm text-acl-muted" role="status">Carregando contratos...</p>
-
-  const exigindo = config?.exigirContratoParaExibicao ?? false
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
@@ -462,8 +443,8 @@ export default function AdminContratos() {
           Contratos das atletas
         </h1>
         <p className="text-acl-muted text-sm">
-          O contrato de cessão autoriza o acervo a expor, abrigar e mediar o licenciamento.
-          Só conta depois de validado aqui.{" "}
+          O contrato de cessão autoriza o acervo a expor, abrigar e mediar o licenciamento dos itens que a atleta
+          quiser disponibilizar. Só conta depois de validado aqui.{" "}
           <a href={URL_MINUTA_CONTRATO} target="_blank" rel="noopener noreferrer" className="underline text-acl-gold-text">
             Ver minuta
           </a>
@@ -476,52 +457,19 @@ export default function AdminContratos() {
         </div>
       )}
 
-      {/* Exigência para exibição */}
-      <section className="card-editorial p-5 space-y-3" aria-labelledby="titulo-exigencia">
-        <div className="flex items-start gap-3">
-          <ShieldCheck size={20} className={exigindo ? "text-green-700" : "text-acl-muted"} aria-hidden="true" />
-          <div className="flex-1">
-            <h2 id="titulo-exigencia" className="text-sm text-acl-ink">
-              Exigir contrato validado para aparecer no site:{" "}
-              <strong>{exigindo ? "ligado" : "desligado"}</strong>
-            </h2>
-            <p className="text-xs text-acl-muted mt-1">
-              {exigindo
-                ? "Só aparecem ao público as atletas com contrato validado e os itens delas. Itens de domínio público continuam visíveis."
-                : "Hoje todas as atletas aprovadas aparecem no site. O licenciamento já exige contrato validado de qualquer forma."}
-            </p>
-            <p className="text-xs text-acl-ink-soft mt-2">
-              {contagem.VALIDADO ?? 0} de {contratos.length} atletas com contrato validado.
-            </p>
-          </div>
+      {/* Regra */}
+      <section className="card-editorial p-5 flex items-start gap-3" aria-label="Quando o contrato é exigido">
+        <Info size={18} className="text-acl-gold-text shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="text-sm text-acl-ink-soft space-y-1">
+          <p>
+            O contrato só é exigido para <strong>oferecer itens para licenciamento</strong>. O acervo como memorial e
+            espaço de pesquisa não depende dele: atletas históricas e itens só para consulta aparecem normalmente.
+          </p>
+          <p className="text-xs text-acl-muted">
+            {(contagem.VALIDADO ?? 0)} de {contratos.length} atletas com contrato validado ·{" "}
+            {precisamDeContrato} com itens para licenciamento ainda sem contrato validado.
+          </p>
         </div>
-
-        {exigindo ? (
-          <button type="button" onClick={() => alternarExigencia(false)} disabled={salvandoChave}
-                  className="px-4 py-2 bg-white border border-acl-line rounded-sm text-sm">
-            Desligar exigência
-          </button>
-        ) : confirmandoChave ? (
-          <div className="bg-amber-50 border border-amber-300 rounded-sm p-3 space-y-2">
-            <p className="text-sm text-amber-900">
-              Isso tira {semContratoValidado} atleta{semContratoValidado === 1 ? "" : "s"} do site público
-              agora, junto com os itens delas. Confirma?
-            </p>
-            <div className="flex gap-2">
-              <button type="button" onClick={() => alternarExigencia(true)} disabled={salvandoChave}
-                      className="btn-primary text-sm disabled:opacity-50">
-                Sim, ligar
-              </button>
-              <button type="button" onClick={() => setConfirmandoChave(false)} className="px-4 py-2 text-sm">
-                Cancelar
-              </button>
-            </div>
-          </div>
-        ) : (
-          <button type="button" onClick={() => setConfirmandoChave(true)} className="btn-primary text-sm">
-            Ligar exigência
-          </button>
-        )}
       </section>
 
       {/* Lista */}
@@ -573,7 +521,10 @@ export default function AdminContratos() {
                       <span className="block text-sm text-acl-ink truncate">{c.nome}</span>
                       <span className="block text-xs text-acl-muted">
                         {c.categoria === "ESPOLIO" ? "Espólio · " : c.categoria === "HISTORICA" ? "Histórica · " : ""}
-                        {c.enviadoEm ? `Enviado em ${dataHora(c.enviadoEm)}` : "Sem arquivo"}
+                        {c.itensParaLicenciamento > 0
+                          ? `${c.itensParaLicenciamento} ${c.itensParaLicenciamento === 1 ? "item" : "itens"} para licenciamento`
+                          : "Só memorial/consulta"}
+                        {c.enviadoEm && ` · Enviado em ${dataHora(c.enviadoEm)}`}
                       </span>
                     </span>
                     <span className={`text-xs px-2 py-1 rounded-sm border ${CLASSE_STATUS_CONTRATO[c.status]}`}>

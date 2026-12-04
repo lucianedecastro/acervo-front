@@ -68,8 +68,9 @@ export default function AtletaContrato() {
           Meu contrato
         </h1>
         <p className="text-acl-muted text-sm">
-          O contrato autoriza o acervo a expor, guardar e mediar o licenciamento do seu acervo.
-          Ele precisa ser assinado digitalmente (gov.br, e-CPF ou e-CNPJ) e validado pela curadoria.
+          O contrato só é necessário se você quiser <strong>disponibilizar itens para licenciamento</strong>.
+          Ele autoriza o acervo a expor, guardar e mediar esse licenciamento. Sua presença no acervo como memória
+          e pesquisa não depende dele. Precisa ser assinado digitalmente (gov.br, e-CPF ou e-CNPJ) e validado pela curadoria.
         </p>
       </div>
 
@@ -83,7 +84,9 @@ export default function AtletaContrato() {
         </div>
 
         {status === "NAO_ENVIADO" && (
-          <p className="text-sm text-acl-ink-soft">Você ainda não enviou o contrato. Siga os passos abaixo.</p>
+          <p className="text-sm text-acl-ink-soft">
+            Você ainda não enviou o contrato. Se quiser licenciar itens do seu acervo, siga os passos abaixo.
+          </p>
         )}
         {status === "AGUARDANDO_VALIDACAO" && (
           <p className="text-sm text-acl-ink-soft">

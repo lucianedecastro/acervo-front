@@ -46,6 +46,8 @@ export interface ContratoAtleta {
   vinculoRepresentanteCadastrado: string | null
   nomeHerdeiroCadastrado: string | null
   parentescoHerdeiroCadastrado: string | null
+  /** Itens da atleta oferecidos para licenciamento: só eles dependem do contrato. */
+  itensParaLicenciamento: number
 }
 
 export interface ValidacaoContratoDTO {
@@ -55,10 +57,4 @@ export interface ValidacaoContratoDTO {
   nomeSignatario?: string
   vinculoSignatario?: string
   motivo?: string
-}
-
-export interface ConfiguracaoJuridica {
-  exigirContratoParaExibicao: boolean
-  atualizadoEm: string | null
-  atualizadoPor: string | null
 }

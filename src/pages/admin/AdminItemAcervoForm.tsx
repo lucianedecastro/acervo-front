@@ -6,6 +6,7 @@ import { Modalidade } from "@/types/modalidade"
 import { ItemAcervoCreateDTO, StatusItem, TipoItemAcervo, TIPO_ITEM_LABEL, STATUS_ITEM_LABEL } from "@/types/itemAcervo"
 import { Save, ArrowLeft, ImagePlus, Trash2 } from "lucide-react"
 import SeloBlockchainAdmin from "@/components/SeloBlockchainAdmin"
+import { mensagemDeErro } from "@/utils/erroApi"
 
 export default function AdminItemAcervoForm() {
   const navigate = useNavigate()
@@ -139,8 +140,9 @@ export default function AdminItemAcervoForm() {
 
       alert("Dados salvos com sucesso!")
       navigate(`/admin/acervo/imagens/${criado.id}`)
-    } catch {
-      setError(isEdit ? "Erro ao atualizar o item de acervo." : "Erro ao salvar o item de acervo.")
+    } catch (err) {
+      // A API explica, por exemplo, quando falta contrato validado para licenciar.
+      setError(mensagemDeErro(err, isEdit ? "Erro ao atualizar o item de acervo." : "Erro ao salvar o item de acervo."))
     } finally {
       setLoading(false)
     }
