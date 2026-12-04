@@ -21,3 +21,10 @@ export interface ConfiguracaoFiscalDTO {
   custoFixoBlockchain?: number;
   observacaoLegal: string;
 }
+/** Divisão própria de uma atleta (exceção à regra global). */
+export interface RepasseAtleta {
+  atletaId: string;
+  nome: string;
+  /** Fração de 0 a 1 (0.9 = 90%) */
+  percentualRepasseAtleta: number;
+}
