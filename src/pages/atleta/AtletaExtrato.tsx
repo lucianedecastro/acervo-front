@@ -125,7 +125,11 @@ export default function AtletaExtrato() {
                       </div>
                     </td>
                     <td className="p-4">
-                      <code className="text-xs text-acl-muted">{t.itemAcervoId}</code>
+                      {t.itemTitulo
+                        ? <span className="text-sm text-acl-ink">{t.itemTitulo}</span>
+                        : t.itemTitulo === null
+                          ? <span className="text-xs text-acl-muted italic">Item removido do acervo</span>
+                          : <code className="text-xs text-acl-muted">{t.itemAcervoId}</code>}
                     </td>
                     <td className="p-4 text-sm text-acl-ink-soft">{t.tipoLicenca}</td>
                     <td className="p-4 text-right text-sm text-acl-ink">{moeda(t.valorTotal)}</td>

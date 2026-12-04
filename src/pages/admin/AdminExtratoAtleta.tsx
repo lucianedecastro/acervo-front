@@ -132,7 +132,7 @@ export default function AdminExtratoAtleta() {
                         {new Date(t.dataTransacao).toLocaleDateString("pt-BR")}
                       </td>
                       <td className="p-3 text-sm text-acl-ink">
-                        {titulosItens[t.itemAcervoId] ?? <code className="text-xs text-acl-muted">{t.itemAcervoId}</code>}
+                        {t.itemTitulo ?? titulosItens[t.itemAcervoId] ?? <code className="text-xs text-acl-muted">{t.itemAcervoId}</code>}
                       </td>
                       <td className="p-3 text-sm text-acl-ink-soft">{t.tipoLicenca || "—"}</td>
                       <td className="p-3 text-right text-sm text-acl-ink">{moeda(t.valorTotal)}</td>

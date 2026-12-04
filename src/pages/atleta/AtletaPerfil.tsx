@@ -4,6 +4,7 @@ import { atletaService } from "@/services/atletaService"
 import { itemAcervoService } from "@/services/itemAcervoService"
 import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
 import { capaDoItem } from "@/utils/cloudinary"
+import { htmlSeguro } from "@/utils/html"
 import { ArrowLeft, User, Building2, CreditCard, FileCheck, Package } from "lucide-react"
 
 export default function AtletaPerfil() {
@@ -132,9 +133,15 @@ export default function AtletaPerfil() {
           <User size={24} strokeWidth={3} className="text-acl-ink" />
           <h3 className="text-xl sm:text-2xl font-medium">Minha Biografia</h3>
         </div>
-        <p className="text-acl-ink-soft leading-relaxed whitespace-pre-wrap">
-          {atleta.biografia || "Nenhuma biografia cadastrada até o momento."}
-        </p>
+        {atleta.biografia ? (
+          <div
+            className="prose prose-sm max-w-none text-acl-ink-soft"
+            dangerouslySetInnerHTML={{ __html: htmlSeguro(atleta.biografia) }}
+            style={{ lineHeight: "1.8" }}
+          />
+        ) : (
+          <p className="text-acl-muted italic">Nenhuma biografia cadastrada até o momento.</p>
+        )}
       </div>
 
       {/* Dados Financeiros */}
