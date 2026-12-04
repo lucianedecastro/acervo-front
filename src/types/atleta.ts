@@ -98,6 +98,8 @@ export interface Atleta {
   fotoPerfil?: FotoPerfilPublicaDTO | null
 
   statusAtleta: StatusAtleta
+  /** Marcada pela curadoria como pioneira (seção Pioneiras) */
+  pioneira?: boolean
   criadoEm: string
   atualizadoEm: string
 }
@@ -155,6 +157,7 @@ export interface AtletaFormDTO {
   fotoDestaqueId?: string
 
   statusAtleta?: StatusAtleta
+  pioneira?: boolean
 }
 
 /* =====================

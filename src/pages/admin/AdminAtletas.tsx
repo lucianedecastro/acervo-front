@@ -48,6 +48,18 @@ export default function AdminAtletas() {
 
   useEffect(() => { carregar() }, [])
 
+  async function alternarPioneira(a: Atleta) {
+    const valor = !a.pioneira
+    // Atualiza na hora e desfaz se a API falhar
+    setAtletas((prev) => prev.map((x) => x.id === a.id ? { ...x, pioneira: valor } : x))
+    try {
+      await atletaService.definirPioneira(a.id, valor)
+    } catch {
+      setAtletas((prev) => prev.map((x) => x.id === a.id ? { ...x, pioneira: !valor } : x))
+      alert("Não foi possível atualizar. Tente novamente.")
+    }
+  }
+
   async function handleRemover(id: string, nome: string) {
     if (!window.confirm(`Tem certeza que deseja remover ${nome} do acervo permanentemente?`)) return
     try {
@@ -188,6 +200,7 @@ export default function AdminAtletas() {
                 <th className="text-center p-4 text-xs text-acl-muted">Categoria</th>
                 <th className="text-center p-4 text-xs text-acl-muted">Verificação</th>
                 <th className="text-center p-4 text-xs text-acl-muted">Status</th>
+                <th className="text-center p-4 text-xs text-acl-muted">Pioneira</th>
                 <th className="text-center p-4 text-xs text-acl-muted">Ações</th>
               </tr>
             </thead>
@@ -215,6 +228,15 @@ export default function AdminAtletas() {
                     <span className="text-xs text-acl-ink-soft">
                       {statusAtletaLabel[a.statusAtleta] ?? a.statusAtleta}
                     </span>
+                  </td>
+                  <td className="p-4 text-center">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(a.pioneira)}
+                      onChange={() => alternarPioneira(a)}
+                      aria-label={`Marcar ${a.nome} como pioneira`}
+                      className="w-4 h-4 cursor-pointer accent-acl-gold-deep"
+                    />
                   </td>
                   <td className="p-4">
                     <div className="flex justify-center gap-2">
@@ -245,6 +267,15 @@ export default function AdminAtletas() {
                   <span className="text-acl-gold-text">{categoriaLabel[a.categoria] ?? a.categoria}</span>
                   <span>{statusAtletaLabel[a.statusAtleta] ?? a.statusAtleta}</span>
                 </div>
+                <label className="mt-2 inline-flex items-center gap-2 text-xs text-acl-ink-soft cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(a.pioneira)}
+                    onChange={() => alternarPioneira(a)}
+                    className="w-4 h-4 accent-acl-gold-deep"
+                  />
+                  Pioneira
+                </label>
               </div>
               <div className="flex gap-2 pt-1">
                 <button onClick={() => navigate(`/admin/atletas/editar/${a.id}`)} className="flex-1 px-3 py-2 border border-acl-line rounded-sm text-xs text-acl-ink-soft flex items-center justify-center gap-1.5">
