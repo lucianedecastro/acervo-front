@@ -47,6 +47,7 @@ import AtletaDashboard from "@/pages/atleta/AtletaDashboard"
 import AtletaPerfil from "@/pages/atleta/AtletaPerfil"
 import AtletaExtrato from "@/pages/atleta/AtletaExtrato"
 import AtletaContrato from "@/pages/atleta/AtletaContrato"
+import AtletaAcervo from "@/pages/atleta/AtletaAcervo"
 import AtletaAutorizacoes from "@/pages/atleta/AtletaAutorizacoes"
 
 /* ======================
@@ -69,6 +70,7 @@ import AdminExtratoAtleta from "@/pages/admin/AdminExtratoAtleta"
    Admin – Acervo
    ====================== */
 import AdminAtletaAcervo from "@/pages/admin/AdminAtletaAcervo"
+import AdminAcervo from "@/pages/admin/AdminAcervo"
 import AdminItemAcervoForm from "@/pages/admin/AdminItemAcervoForm"
 import AdminItemAcervoImagens from "@/pages/admin/AdminItemAcervoImagens"
 import AdminPioneiras from "@/pages/admin/AdminPioneiras"
@@ -130,6 +132,7 @@ export function AppRoutes() {
         <Route path="perfil" element={<AtletaPerfil />} />
         <Route path="extrato" element={<AtletaExtrato />} />
         <Route path="contrato" element={<AtletaContrato />} />
+        <Route path="acervo" element={<AtletaAcervo />} />
         <Route path="autorizacoes" element={<AtletaAutorizacoes />} />
       </Route>
 
@@ -158,6 +161,7 @@ export function AppRoutes() {
         />
 
         {/* Itens de acervo */}
+        <Route path="acervo" element={<AdminAcervo />} />
         <Route
           path="acervo/novo"
           element={<AdminItemAcervoForm />}

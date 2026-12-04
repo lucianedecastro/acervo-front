@@ -2,6 +2,7 @@ import { Outlet, useNavigate, NavLink } from "react-router-dom"
 import { useAuth } from "@/auth/AuthContext"
 import {
   LayoutDashboard,
+  Archive,
   Trophy,
   Users,
   Milestone,
@@ -179,6 +180,11 @@ export default function LayoutAdmin() {
           <NavLink to="/admin/atletas" className={navLinkClass} title="Atletas" onClick={closeMobileSidebar}>
             <Users size={17} />
             {showLabels && <span>Atletas</span>}
+          </NavLink>
+
+          <NavLink to="/admin/acervo" className={navLinkClass} title="Acervo" onClick={closeMobileSidebar}>
+            <Archive size={17} />
+            {showLabels && <span>Acervo</span>}
           </NavLink>
 
           <NavLink to="/admin/contratos" className={navLinkClass} title="Contratos" onClick={closeMobileSidebar}>
