@@ -6,6 +6,7 @@ import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
 import { ArrowLeft } from "lucide-react"
 
 import CardItemAcervo from "@/components/CardItemAcervo"
+import { htmlSeguro } from "@/utils/html"
 
 const categoriaLabel: Record<string, string> = {
   ATIVA: "Ativa",
@@ -128,7 +129,7 @@ export default function AtletaDetail() {
           {atleta.biografia ? (
             <div
               className="prose prose-sm max-w-none text-acl-ink-soft"
-              dangerouslySetInnerHTML={{ __html: atleta.biografia }}
+              dangerouslySetInnerHTML={{ __html: htmlSeguro(atleta.biografia) }}
               style={{ lineHeight: "1.8" }}
             />
           ) : (

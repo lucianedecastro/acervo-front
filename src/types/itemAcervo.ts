@@ -46,6 +46,7 @@ export interface FotoDTO {
    ========================== */
 export type StatusItem =
   | "RASCUNHO"
+  | "EM_ANALISE_JURIDICA"
   | "PUBLICADO"
   | "DISPONIVEL_LICENCIAMENTO"
   | "MEMORIAL"
@@ -56,9 +57,33 @@ export type StatusItem =
    ========================== */
 export type TipoItemAcervo =
   | "FOTO"
-  | "DOCUMENTO"
   | "VIDEO"
-  | "OBJETO"
+  | "AUDIO"
+  | "DOCUMENTO_OFICIAL"
+  | "CREDENCIAL"
+  | "RECORTE_IMPRENSA"
+  | "OBJETO_FISICO"
+
+/** Rótulos dos tipos (mesmos valores do enum TipoItemAcervo do backend) */
+export const TIPO_ITEM_LABEL: Record<TipoItemAcervo, string> = {
+  FOTO: "Foto",
+  VIDEO: "Vídeo",
+  AUDIO: "Áudio",
+  DOCUMENTO_OFICIAL: "Documento oficial",
+  CREDENCIAL: "Credencial",
+  RECORTE_IMPRENSA: "Recorte de imprensa",
+  OBJETO_FISICO: "Objeto / item físico",
+}
+
+/** Rótulos dos status (mesmos valores do enum StatusItemAcervo do backend) */
+export const STATUS_ITEM_LABEL: Record<StatusItem, string> = {
+  RASCUNHO: "Rascunho",
+  EM_ANALISE_JURIDICA: "Em análise jurídica",
+  PUBLICADO: "Publicado",
+  DISPONIVEL_LICENCIAMENTO: "Licenciável",
+  MEMORIAL: "Memorial",
+  ARQUIVADO: "Arquivado",
+}
 
 /* ==========================
    DTO de criação / edição
@@ -123,6 +148,10 @@ export interface ItemAcervoResponseDTO {
   modalidadeId: string
   atletasIds: string[]
   fotos?: FotoDTO[]
+  creditoAutoral?: string
+  fontePesquisa?: string
+  linkFontePesquisa?: string
+  dominioPublico?: boolean
   criadoEm: string
   atualizadoEm: string
 }

@@ -2,6 +2,10 @@ import { useEffect, useState } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { modalidadeService } from "@/services/modalidadeService"
 import { ModalidadePublicaDTO } from "@/types/modalidade"
+import { itemAcervoService } from "@/services/itemAcervoService"
+import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
+import CardItemAcervo from "@/components/CardItemAcervo"
+import { htmlSeguro } from "@/utils/html"
 import { ArrowLeft } from "lucide-react"
 
 export default function ModalidadeDetail() {
@@ -11,6 +15,7 @@ export default function ModalidadeDetail() {
   const [modalidade, setModalidade] = useState<ModalidadePublicaDTO | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [itens, setItens] = useState<ItemAcervoResponseDTO[]>([])
 
   useEffect(() => {
     if (!slug) {
@@ -21,7 +26,14 @@ export default function ModalidadeDetail() {
 
     modalidadeService
       .buscarPorSlug(slug)
-      .then((data) => setModalidade(data))
+      .then((data) => {
+        setModalidade(data)
+        // Itens do acervo da modalidade: falha aqui não derruba a página
+        itemAcervoService
+          .listarPorModalidade(data.id)
+          .then(setItens)
+          .catch(() => setItens([]))
+      })
       .catch((err) => {
         console.error("Erro ao buscar modalidade:", err)
         setError("Não foi possível carregar os detalhes desta modalidade.")
@@ -109,7 +121,7 @@ export default function ModalidadeDetail() {
           {modalidade.historia ? (
             <div
               className="prose prose-sm max-w-none text-acl-ink-soft"
-              dangerouslySetInnerHTML={{ __html: modalidade.historia }}
+              dangerouslySetInnerHTML={{ __html: htmlSeguro(modalidade.historia) }}
               style={{
                 lineHeight: "1.8",
               }}
@@ -121,6 +133,21 @@ export default function ModalidadeDetail() {
           )}
         </div>
       </section>
+
+      {/* Itens do acervo desta modalidade */}
+      {itens.length > 0 && (
+        <section className="py-14 px-6 bg-acl-cream border-t border-acl-line">
+          <div className="max-w-6xl mx-auto">
+            <h2 className="mb-3">Itens do acervo</h2>
+            <div className="w-12 h-px bg-acl-gold-deep mb-10" />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {itens.map((item) => (
+                <CardItemAcervo key={item.id} item={item} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Galeria Fotográfica */}
       {modalidade.fotos && modalidade.fotos.length > 0 && (

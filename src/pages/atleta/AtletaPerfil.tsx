@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { atletaService } from "@/services/atletaService"
 import { itemAcervoService } from "@/services/itemAcervoService"
 import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
+import { capaDoItem } from "@/utils/cloudinary"
 import { ArrowLeft, User, Building2, CreditCard, FileCheck, Package } from "lucide-react"
 
 export default function AtletaPerfil() {
@@ -189,9 +190,9 @@ export default function AtletaPerfil() {
                 key={item.id}
                 className="bg-acl-cream border border-acl-line rounded overflow-hidden transition-all"
               >
-                {item.fotoPrincipalUrl ? (
+                {capaDoItem(item) ? (
                   <img
-                    src={item.fotoPrincipalUrl}
+                    src={capaDoItem(item)!}
                     alt={item.titulo}
                     className="w-full h-40 object-cover border-b border-acl-line"
                   />

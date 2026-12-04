@@ -16,6 +16,7 @@
     "@tiptap/starter-kit": "^3.31.3",
     "aos": "^2.3.4",
     "axios": "^1.12.2",
+    "dompurify": "^3.5.1",
     "firebase": "^12.3.0",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^0.562.0",

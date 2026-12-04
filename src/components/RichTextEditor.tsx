@@ -60,7 +60,7 @@ export default function RichTextEditor({
     if (!editor) return
     const conteudoAtual = editor.getHTML()
     if (value !== conteudoAtual) {
-      editor.commands.setContent(value || "", false)
+      editor.commands.setContent(value || "", { emitUpdate: false })
     }
   }, [value, editor])
 

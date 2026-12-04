@@ -8,6 +8,7 @@ import {
   Atleta,
   AtletaFormDTO,
   AtletaRegistroDTO,
+  AtletaAutoAtualizacaoDTO,
   DashboardAtletaDTO,
 } from "@/types/atleta"
 import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
@@ -57,8 +58,9 @@ export const atletaService = {
     return response.data
   },
 
-  async completarCadastro(payload: AtletaFormDTO): Promise<Atleta> {
-    const response = await api.post<Atleta>("/atletas", payload)
+  /** A atleta logada atualiza o próprio perfil (campos permitidos pela API) */
+  async atualizarMeuPerfil(payload: AtletaAutoAtualizacaoDTO): Promise<Atleta> {
+    const response = await api.put<Atleta>("/atletas/me", payload)
     return response.data
   },
 
