@@ -32,6 +32,7 @@ export default function AdminAtletas() {
   const [filtroCategoria, setFiltroCategoria] = useState<CategoriaAtleta | "ALL">("ALL")
   const [filtroStatus, setFiltroStatus] = useState<StatusAtleta | "ALL">("ALL")
   const [filtroVerificacao, setFiltroVerificacao] = useState<StatusVerificacao | "ALL">("ALL")
+  const [filtroPioneira, setFiltroPioneira] = useState<"ALL" | "SIM" | "NAO">("ALL")
 
   async function carregar() {
     try {
@@ -78,14 +79,16 @@ export default function AdminAtletas() {
       if (filtroCategoria !== "ALL" && a.categoria !== filtroCategoria) return false
       if (filtroStatus !== "ALL" && a.statusAtleta !== filtroStatus) return false
       if (filtroVerificacao !== "ALL" && a.statusVerificacao !== filtroVerificacao) return false
+      if (filtroPioneira !== "ALL" && Boolean(a.pioneira) !== (filtroPioneira === "SIM")) return false
       return true
     })
-  }, [atletas, filtroCategoria, filtroStatus, filtroVerificacao])
+  }, [atletas, filtroCategoria, filtroStatus, filtroVerificacao, filtroPioneira])
 
   const limparFiltros = () => {
     setFiltroCategoria("ALL")
     setFiltroStatus("ALL")
     setFiltroVerificacao("ALL")
+    setFiltroPioneira("ALL")
   }
 
   if (loading) return (
@@ -133,7 +136,7 @@ export default function AdminAtletas() {
         </div>
 
         <div className="space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label htmlFor="campo-1" className="block text-xs text-acl-muted mb-2">Categoria</label>
               <select id="campo-1"
@@ -174,6 +177,19 @@ export default function AdminAtletas() {
                 <option value="VERIFICADO">Verificado</option>
                 <option value="REJEITADO">Rejeitado</option>
                 <option value="MEMORIAL_PUBLICO">Memorial público</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="campo-4" className="block text-xs text-acl-muted mb-2">Pioneira</label>
+              <select id="campo-4"
+                value={filtroPioneira}
+                onChange={e => setFiltroPioneira(e.target.value as "ALL" | "SIM" | "NAO")}
+                className="w-full px-3 py-2 border border-acl-line rounded-sm text-sm bg-white focus:outline-none focus:border-acl-gold-deep"
+              >
+                <option value="ALL">Todas</option>
+                <option value="SIM">Só pioneiras</option>
+                <option value="NAO">Não pioneiras</option>
               </select>
             </div>
           </div>
