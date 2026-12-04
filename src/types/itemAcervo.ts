@@ -78,7 +78,7 @@ export const TIPO_ITEM_LABEL: Record<TipoItemAcervo, string> = {
 /** Rótulos dos status (mesmos valores do enum StatusItemAcervo do backend) */
 export const STATUS_ITEM_LABEL: Record<StatusItem, string> = {
   RASCUNHO: "Rascunho",
-  EM_ANALISE_JURIDICA: "Em análise jurídica",
+  EM_ANALISE_JURIDICA: "Aguardando análise",
   PUBLICADO: "Publicado",
   DISPONIVEL_LICENCIAMENTO: "Licenciável",
   MEMORIAL: "Memorial",
@@ -149,6 +149,34 @@ export interface ItemAcervoCreateDTO {
      Curadoria
      ====================== */
   curadorResponsavel?: string
+}
+
+/* ==========================
+   DTO do item enviado pela atleta ("Meu acervo")
+   Status, titular, preço e curadoria são definidos pela API/curadoria.
+   ========================== */
+export interface MeuItemAcervoDTO {
+  titulo: string
+  descricao: string
+  local?: string
+  dataOriginal?: string
+  procedencia?: string
+  fotografoDoador?: string
+  tipo: TipoItemAcervo
+  modalidadeId: string
+  restricoesUso?: string
+  /** A atleta indica que quer oferecer para licenciamento (exige contrato validado) */
+  disponivelParaLicenciamento: boolean
+}
+
+/** Como a atleta vê a situação do próprio item */
+export const STATUS_MEU_ITEM_LABEL: Record<StatusItem, string> = {
+  RASCUNHO: "Rascunho",
+  EM_ANALISE_JURIDICA: "Com a curadoria",
+  PUBLICADO: "Publicado",
+  DISPONIVEL_LICENCIAMENTO: "Publicado e licenciável",
+  MEMORIAL: "Publicado (memória)",
+  ARQUIVADO: "Arquivado",
 }
 
 /* ==========================

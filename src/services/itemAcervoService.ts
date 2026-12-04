@@ -7,6 +7,7 @@ import api from "@/services/api"
 import {
   ItemAcervoResponseDTO,
   ItemAcervoCreateDTO,
+  MeuItemAcervoDTO,
   StatusSeloServidor
 } from "@/types/itemAcervo"
 
@@ -200,5 +201,46 @@ export const itemAcervoService = {
     )
 
     await api.post(`/acervo/${itemId}/fotos`, formData)
-  }
+  },
+
+  /* ======================
+     MEU ACERVO (ATLETA LOGADA)
+     ====================== */
+
+  /** Itens da atleta logada, em qualquer status */
+  async meusItens(): Promise<ItemAcervoResponseDTO[]> {
+    const response = await api.get("/atletas/me/acervo")
+    return response.data
+  },
+
+  /** Cria um item como rascunho (a API força status e titular) */
+  async criarMeu(payload: MeuItemAcervoDTO): Promise<ItemAcervoResponseDTO> {
+    const response = await api.post("/atletas/me/acervo", payload)
+    return response.data
+  },
+
+  /** Edita um rascunho próprio */
+  async atualizarMeu(id: string, payload: MeuItemAcervoDTO): Promise<ItemAcervoResponseDTO> {
+    const response = await api.put(`/atletas/me/acervo/${id}`, payload)
+    return response.data
+  },
+
+  /** Adiciona imagem a um rascunho próprio */
+  async adicionarMinhaFoto(itemId: string, file: File, metadata: { legenda?: string; ehDestaque?: boolean }): Promise<void> {
+    const formData = new FormData()
+    formData.append("file", file)
+    formData.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }))
+    await api.post(`/atletas/me/acervo/${itemId}/fotos`, formData, { timeout: 120000 })
+  },
+
+  /** Envia o rascunho para a curadoria */
+  async enviarMeuParaCuradoria(id: string): Promise<ItemAcervoResponseDTO> {
+    const response = await api.post(`/atletas/me/acervo/${id}/enviar`)
+    return response.data
+  },
+
+  /** Apaga um rascunho próprio */
+  async removerMeu(id: string): Promise<void> {
+    await api.delete(`/atletas/me/acervo/${id}`)
+  },
 }
