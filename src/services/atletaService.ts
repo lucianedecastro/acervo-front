@@ -29,6 +29,12 @@ export const atletaService = {
     return response.data
   },
 
+  /** Atletas marcadas como pioneiras (seção Pioneiras da Home e de /pioneiras) */
+  async listarPioneiras(): Promise<Atleta[]> {
+    const response = await api.get<Atleta[]>("/atletas", { params: { pioneira: true } })
+    return response.data
+  },
+
   async buscarPerfilPublico(slug: string): Promise<PerfilPublicoResponse> {
     const response = await api.get<PerfilPublicoResponse>(
       `/atletas/perfil/${slug}`
@@ -107,6 +113,12 @@ export const atletaService = {
         },
       }
     )
+    return response.data
+  },
+
+  /** Marca ou desmarca a atleta como pioneira (admin) */
+  async definirPioneira(id: string, valor: boolean): Promise<Atleta> {
+    const response = await api.patch<Atleta>(`/atletas/${id}/pioneira`, null, { params: { valor } })
     return response.data
   },
 

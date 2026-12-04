@@ -4,6 +4,7 @@ import { pioneiraService } from "@/services/pioneiraService"
 import { modalidadeService } from "@/services/modalidadeService"
 import { MarcoPioneiro } from "@/types/pioneira"
 import { ModalidadePublicaDTO } from "@/types/modalidade"
+import SecaoPioneiras from "@/components/SecaoPioneiras"
 
 /* =====================================================
    PIONEIRAS — linha do tempo de "primeiras vezes"
@@ -62,6 +63,9 @@ export default function Pioneiras() {
           </p>
         </div>
       </section>
+
+      {/* Atletas marcadas como pioneiras no admin */}
+      <SecaoPioneiras comCabecalho={false} />
 
       {/* Filtro */}
       <section className="px-6 pt-10">

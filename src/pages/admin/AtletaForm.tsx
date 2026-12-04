@@ -41,6 +41,7 @@ export default function AtletaForm() {
      ===================== */
 
   const [statusAtleta, setStatusAtleta] = useState<StatusAtleta>("ATIVO")
+  const [pioneira, setPioneira] = useState(false)
   const [statusVerificacao, setStatusVerificacao] =
     useState<StatusVerificacao>("PENDENTE")
   const [observacoesAdmin, setObservacoesAdmin] = useState("")
@@ -112,6 +113,7 @@ export default function AtletaForm() {
           setCategoria(data.categoria || "HISTORICA")
           setModalidadesSelecionadas(data.modalidadesIds || [])
           setStatusAtleta(data.statusAtleta || "ATIVO")
+          setPioneira(Boolean(data.pioneira))
           setStatusVerificacao(data.statusVerificacao || "PENDENTE")
           setObservacoesAdmin(data.observacoesAdmin || "")
         }
@@ -136,11 +138,13 @@ export default function AtletaForm() {
       nomeSocial,
       cpf,
       email,
-      senha: senha || "atleta123",
+      // Só envia senha se foi digitada: antes, toda edição trocava a senha para um padrão
+      senha: senha || undefined,
       modalidades: modalidadesSelecionadas,
       biografia,
       categoria,
       statusAtleta,
+      pioneira,
     }
 
     try {
@@ -234,6 +238,21 @@ export default function AtletaForm() {
           <option value="INATIVO">INATIVO</option>
           <option value="SUSPENSO">SUSPENSO</option>
         </select>
+
+        <label className="flex items-start gap-3 border border-acl-gold-deep/60 bg-acl-cream p-4 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={pioneira}
+            onChange={(e) => setPioneira(e.target.checked)}
+            className="mt-1 w-4 h-4 accent-acl-gold-deep"
+          />
+          <span>
+            <span className="block font-medium text-acl-ink">Pioneira</span>
+            <span className="block text-xs text-acl-muted">
+              Marcada, a atleta aparece na seção Pioneiras da Home e da página /pioneiras.
+            </span>
+          </span>
+        </label>
       </section>
 
       {/* MODALIDADES */}
