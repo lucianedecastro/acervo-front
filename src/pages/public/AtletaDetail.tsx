@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { useParams, useNavigate } from "react-router-dom"
+import { useParams, useNavigate, Link } from "react-router-dom"
 import { atletaService } from "@/services/atletaService"
 import { Atleta } from "@/types/atleta"
 import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
@@ -7,6 +7,8 @@ import { ArrowLeft } from "lucide-react"
 
 import CardItemAcervo from "@/components/CardItemAcervo"
 import { htmlSeguro } from "@/utils/html"
+import { pioneiraService } from "@/services/pioneiraService"
+import { MarcoPioneiro } from "@/types/pioneira"
 
 const categoriaLabel: Record<string, string> = {
   ATIVA: "Ativa",
@@ -20,6 +22,7 @@ export default function AtletaDetail() {
 
   const [atleta, setAtleta] = useState<Atleta | null>(null)
   const [itensAcervo, setItensAcervo] = useState<ItemAcervoResponseDTO[]>([])
+  const [marcos, setMarcos] = useState<MarcoPioneiro[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -33,6 +36,11 @@ export default function AtletaDetail() {
         const data = await atletaService.buscarPerfilPublico(slug as string)
         setAtleta(data.atleta)
         setItensAcervo(data.itens || [])
+        // Marcos pioneiros da atleta: se falhar, o perfil segue normal
+        pioneiraService
+          .listar({ atletaId: data.atleta.id })
+          .then(setMarcos)
+          .catch(() => setMarcos([]))
       } catch (err) {
         console.error("Erro ao carregar perfil público:", err)
         setError("Perfil não encontrado ou temporariamente indisponível.")
@@ -113,6 +121,7 @@ export default function AtletaDetail() {
           <div>
             <p className="eyebrow text-acl-gold-text mb-3">
               {categoriaLabel[atleta.categoria] ?? atleta.categoria}
+              {marcos.length > 0 && " · Pioneira"}
             </p>
             <h1 className="font-serif text-3xl md:text-5xl text-acl-ink">
               {atleta.nome}
@@ -139,6 +148,29 @@ export default function AtletaDetail() {
           )}
         </div>
       </section>
+
+      {/* Marcos pioneiros */}
+      {marcos.length > 0 && (
+        <section className="py-14 px-6 bg-acl-cream border-t border-acl-line">
+          <div className="max-w-3xl mx-auto">
+            <h2 className="mb-3">Marcos pioneiros</h2>
+            <div className="w-12 h-px bg-acl-gold-deep mb-8" />
+            <ol className="space-y-4">
+              {marcos.map((m) => (
+                <li key={m.id}>
+                  <Link
+                    to={`/pioneiras/${m.id}`}
+                    className="flex gap-5 items-baseline bg-white border border-acl-line p-4 hover:border-acl-gold-deep transition-colors"
+                  >
+                    <span className="font-serif text-xl text-acl-gold-text w-14 shrink-0">{m.ano}</span>
+                    <span className="font-serif text-acl-ink">{m.titulo}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
 
       {/* Itens do Acervo */}
       {itensAcervo.length > 0 && (

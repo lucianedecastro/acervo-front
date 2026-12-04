@@ -26,6 +26,8 @@ import ModalidadeDetail from "@/pages/public/ModalidadeDetail"
 import AtletasList from "@/pages/public/AtletasList"
 import AtletaDetail from "@/pages/public/AtletaDetail"
 import ItemAcervoDetail from "@/pages/public/ItemAcervoDetail"
+import Pioneiras from "@/pages/public/Pioneiras"
+import PioneiraDetail from "@/pages/public/PioneiraDetail"
 import Login from "@/pages/admin/Login"
 
 /* ======================
@@ -64,6 +66,8 @@ import AdminExtratoAtleta from "@/pages/admin/AdminExtratoAtleta"
 import AdminAtletaAcervo from "@/pages/admin/AdminAtletaAcervo"
 import AdminItemAcervoForm from "@/pages/admin/AdminItemAcervoForm"
 import AdminItemAcervoImagens from "@/pages/admin/AdminItemAcervoImagens"
+import AdminPioneiras from "@/pages/admin/AdminPioneiras"
+import PioneiraForm from "@/pages/admin/PioneiraForm"
 
 export function AppRoutes() {
   return (
@@ -82,6 +86,9 @@ export function AppRoutes() {
 
         <Route path="/atletas" element={<AtletasList />} />
         <Route path="/atleta/:slug" element={<AtletaDetail />} />
+
+        <Route path="/pioneiras" element={<Pioneiras />} />
+        <Route path="/pioneiras/:id" element={<PioneiraDetail />} />
 
         {/* Detalhe do Item do Acervo */}
         <Route path="/acervo/item/:id" element={<ItemAcervoDetail />} />
@@ -159,6 +166,11 @@ export function AppRoutes() {
 
         {/* Modalidades */}
         <Route path="modalidades" element={<AdminModalidades />} />
+
+        {/* Pioneiras */}
+        <Route path="pioneiras" element={<AdminPioneiras />} />
+        <Route path="pioneiras/novo" element={<PioneiraForm />} />
+        <Route path="pioneiras/editar/:id" element={<PioneiraForm />} />
         <Route path="modalidades/nova" element={<ModalidadeForm />} />
         <Route path="modalidades/editar/:id" element={<ModalidadeForm />} />
 
