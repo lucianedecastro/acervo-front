@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
+import { ROTULO_STATUS_CONTRATO, statusContratoDaAtleta } from "@/utils/contrato"
 import { atletaService } from "@/services/atletaService"
 import { itemAcervoService } from "@/services/itemAcervoService"
 import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
@@ -174,8 +175,11 @@ export default function AtletaPerfil() {
           <div className="p-4 bg-acl-cream border-2 border-acl-line rounded-sm">
             <p className="text-xs font-medium text-acl-muted mb-1">Status do Contrato</p>
             <p className="text-base font-medium text-acl-ink">
-              {atleta.contratoAssinado ? "✅ Assinado" : "❌ Pendente"}
+              {ROTULO_STATUS_CONTRATO[statusContratoDaAtleta(atleta)]}
             </p>
+            <Link to="/dashboard/contrato" className="text-xs underline text-acl-gold-text">
+              {atleta.contratoAssinado ? "Ver contrato" : "Enviar ou acompanhar contrato"}
+            </Link>
           </div>
         </div>
       </div>
