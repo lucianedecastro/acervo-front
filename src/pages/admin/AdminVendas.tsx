@@ -3,14 +3,22 @@ import { licenciamentoService } from "@/services/licenciamentoService"
 import { atletaService } from "@/services/atletaService"
 import { itemAcervoService } from "@/services/itemAcervoService"
 import SeletorAtleta, { OpcaoAtleta } from "@/components/SeletorAtleta"
-import { TransacaoLicenciamentoDTO } from "@/types/licenciamento"
-import { DollarSign, Search, Calendar, CheckCircle, X } from "lucide-react"
+import ProntidaoPagamentos from "@/components/ProntidaoPagamentos"
+import { mensagemDeErro } from "@/utils/erroApi"
+import { ProntidaoPagamentos as Prontidao, TransacaoLicenciamentoDTO } from "@/types/licenciamento"
+import { DollarSign, Search, Calendar, CheckCircle, X, ExternalLink, RefreshCw, FlaskConical } from "lucide-react"
 import {
   STATUS_FINANCEIRO,
   classeStatusFinanceiro,
   estaPaga,
+  estaPendente,
+  moeda,
   rotuloStatusFinanceiro,
 } from "@/utils/statusFinanceiro"
+
+/** A venda tem cobrança no Asaas (dá para atualizar ou simular). */
+const temCobranca = (v: TransacaoLicenciamentoDTO) => Boolean(v.statusGateway || v.linkPagamento)
+
 
 
 export default function AdminVendas() {
@@ -21,6 +29,9 @@ export default function AdminVendas() {
   const [atletas, setAtletas] = useState<OpcaoAtleta[]>([])
   const [nomesAtletas, setNomesAtletas] = useState<Record<string, string>>({})
   const [titulosItens, setTitulosItens] = useState<Record<string, string>>({})
+  const [prontidao, setProntidao] = useState<Prontidao | null>(null)
+  const [emAcao, setEmAcao] = useState<string | null>(null)
+  const [avisoAcao, setAvisoAcao] = useState<string | null>(null)
 
   // Filtros
   const [atletaId, setAtletaId] = useState("")
@@ -77,6 +88,22 @@ export default function AdminVendas() {
     setVendasFiltradas(resultado)
   }
 
+  /** Atualiza a venda no Asaas (ou simula o pagamento no sandbox) e troca a linha na lista. */
+  async function acaoVenda(id: string, acao: (id: string) => Promise<TransacaoLicenciamentoDTO>) {
+    setEmAcao(id)
+    setAvisoAcao(null)
+    try {
+      const nova = await acao(id)
+      const troca = (lista: TransacaoLicenciamentoDTO[]) => lista.map(v => (v.id === id ? nova : v))
+      setVendas(troca)
+      setVendasFiltradas(troca)
+    } catch (err) {
+      setAvisoAcao(mensagemDeErro(err, "Não foi possível falar com o Asaas agora."))
+    } finally {
+      setEmAcao(null)
+    }
+  }
+
   function limparFiltros() {
     setAtletaId("")
     setStatusFiltro("TODOS")
@@ -105,9 +132,40 @@ export default function AdminVendas() {
   }
 
   // Faturado = só o que foi pago; pendentes, canceladas e com erro não são receita.
-  const totalVendas = vendasFiltradas
-    .filter(v => estaPaga(v.status))
-    .reduce((acc, v) => acc + v.valorTotal, 0)
+  const pagas = vendasFiltradas.filter(v => estaPaga(v.status))
+  const soma = (f: (v: TransacaoLicenciamentoDTO) => number | null | undefined) =>
+    pagas.reduce((acc, v) => acc + (f(v) ?? 0), 0)
+  const totalVendas = soma(v => v.valorTotal)
+  const totalRepasse = soma(v => v.valorRepasseAtleta)
+  const totalTarifas = soma(v => v.taxaGateway)
+  // Venda antiga sem tarifa registrada: o líquido é a própria comissão.
+  const totalLiquido = soma(v => v.valorLiquidoPlataforma ?? v.valorTotal - v.valorRepasseAtleta)
+  const sandbox = prontidao?.ambiente === "SANDBOX"
+
+  const acoes = (v: TransacaoLicenciamentoDTO) => (
+    <div className="flex items-center justify-end gap-1">
+      {v.linkPagamento && (
+        <a href={v.linkPagamento} target="_blank" rel="noreferrer" title="Abrir fatura"
+          className="p-1.5 text-acl-ink-soft hover:text-acl-gold-text">
+          <ExternalLink size={14} aria-label="Abrir fatura" />
+        </a>
+      )}
+      {temCobranca(v) && (
+        <button type="button" title="Atualizar status no Asaas" disabled={emAcao === v.id}
+          onClick={() => acaoVenda(v.id, licenciamentoService.sincronizar)}
+          className="p-1.5 text-acl-ink-soft hover:text-acl-gold-text disabled:opacity-40">
+          <RefreshCw size={14} className={emAcao === v.id ? "animate-spin" : ""} aria-label="Atualizar status" />
+        </button>
+      )}
+      {sandbox && temCobranca(v) && estaPendente(v.status) && (
+        <button type="button" title="Simular pagamento (teste)" disabled={emAcao === v.id}
+          onClick={() => acaoVenda(v.id, licenciamentoService.simularPagamento)}
+          className="p-1.5 text-sky-700 hover:text-sky-900 disabled:opacity-40">
+          <FlaskConical size={14} aria-label="Simular pagamento" />
+        </button>
+      )}
+    </div>
+  )
 
   return (
     <div className="space-y-6">
@@ -120,6 +178,12 @@ export default function AdminVendas() {
           Consulta consolidada de vendas e repasses por atleta.
         </p>
       </div>
+
+      <ProntidaoPagamentos onCarregar={setProntidao} />
+
+      {avisoAcao && (
+        <p role="alert" className="text-sm text-acl-wine bg-acl-wine/10 rounded-sm px-3 py-2">{avisoAcao}</p>
+      )}
 
       {/* Card de Busca */}
       <div className="card-editorial p-5 space-y-4">
@@ -149,6 +213,7 @@ export default function AdminVendas() {
             <option value="TODOS">Todos os status</option>
             <option value={STATUS_FINANCEIRO.LIQUIDADA}>Pago</option>
             <option value={STATUS_FINANCEIRO.PENDENTE_GATEWAY}>Aguardando pagamento</option>
+            <option value={STATUS_FINANCEIRO.VENCIDA_GATEWAY}>Vencido</option>
             <option value={STATUS_FINANCEIRO.CANCELADA_GATEWAY}>Cancelado</option>
             <option value={STATUS_FINANCEIRO.ERRO_GATEWAY}>Erro na cobrança</option>
           </select>
@@ -191,7 +256,24 @@ export default function AdminVendas() {
           {totalVendas.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
         </p>
         <p className="text-xs text-acl-cream/50 mt-2">
-          Só vendas pagas · {vendasFiltradas.length} transação(ões) na lista
+          Só vendas pagas · {pagas.length} paga(s) de {vendasFiltradas.length} na lista
+        </p>
+        <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5 pt-4 border-t border-acl-cream/10">
+          <div>
+            <dt className="text-xs text-acl-cream/60">Repasse às atletas</dt>
+            <dd className="text-lg font-serif text-acl-cream">{moeda(totalRepasse)}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-acl-cream/60">Tarifas do Asaas</dt>
+            <dd className="text-lg font-serif text-acl-cream">{moeda(totalTarifas)}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-acl-cream/60">Fica com a plataforma</dt>
+            <dd className="text-lg font-serif text-acl-gold">{moeda(totalLiquido)}</dd>
+          </div>
+        </dl>
+        <p className="text-[11px] text-acl-cream/40 mt-3">
+          Faturado = repasse + tarifa + plataforma. A tarifa do Asaas sai da parte da plataforma; a atleta recebe o valor cheio.
         </p>
       </div>
 
@@ -205,13 +287,17 @@ export default function AdminVendas() {
                 <th className="text-left p-4 text-xs text-acl-muted">Atleta</th>
                 <th className="text-left p-4 text-xs text-acl-muted">Item</th>
                 <th className="text-right p-4 text-xs text-acl-muted">Valor</th>
+                <th className="text-right p-4 text-xs text-acl-muted">Atleta recebe</th>
+                <th className="text-right p-4 text-xs text-acl-muted">Tarifa</th>
+                <th className="text-right p-4 text-xs text-acl-muted">Plataforma</th>
                 <th className="text-center p-4 text-xs text-acl-muted">Status</th>
+                <th className="p-4"><span className="sr-only">Ações</span></th>
               </tr>
             </thead>
             <tbody>
               {vendasFiltradas.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-12 text-center">
+                  <td colSpan={9} className="p-12 text-center">
                     <p className="text-sm text-acl-muted">Nenhuma venda encontrada.</p>
                   </td>
                 </tr>
@@ -237,6 +323,15 @@ export default function AdminVendas() {
                         {v.valorTotal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                       </span>
                     </td>
+                    <td className="p-4 text-right text-sm text-acl-ink-soft">{moeda(v.valorRepasseAtleta)}</td>
+                    <td className="p-4 text-right text-sm text-acl-muted">
+                      {v.taxaGateway != null ? moeda(v.taxaGateway) : "—"}
+                    </td>
+                    <td className="p-4 text-right text-sm text-acl-ink">
+                      {v.valorLiquidoPlataforma != null
+                        ? moeda(v.valorLiquidoPlataforma)
+                        : <span className="text-acl-muted">{moeda(v.valorTotal - v.valorRepasseAtleta)}</span>}
+                    </td>
                     <td className="p-4 text-center">
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs ${
                         classeStatusFinanceiro(v.status)
@@ -244,7 +339,11 @@ export default function AdminVendas() {
                         {estaPaga(v.status) && <CheckCircle size={12} aria-hidden="true" />}
                         {rotuloStatusFinanceiro(v.status)}
                       </span>
+                      {v.erroGateway && (
+                        <p className="text-[11px] text-acl-wine mt-1 max-w-[180px] mx-auto">{v.erroGateway}</p>
+                      )}
                     </td>
+                    <td className="p-4">{acoes(v)}</td>
                   </tr>
                 ))
               )}
@@ -284,11 +383,19 @@ export default function AdminVendas() {
                     </p>
                   </div>
 
-                  <div className="pt-2 border-t border-acl-line">
-                    <p className="text-xs text-acl-muted mb-1">Valor total</p>
-                    <p className="text-lg font-serif text-acl-gold-text">
-                      {v.valorTotal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
-                    </p>
+                  {v.erroGateway && <p className="text-xs text-acl-wine">{v.erroGateway}</p>}
+
+                  <div className="pt-2 border-t border-acl-line flex items-end justify-between gap-3">
+                    <div>
+                      <p className="text-xs text-acl-muted mb-1">Valor total</p>
+                      <p className="text-lg font-serif text-acl-gold-text">{moeda(v.valorTotal)}</p>
+                      <p className="text-[11px] text-acl-muted">
+                        Atleta {moeda(v.valorRepasseAtleta)}
+                        {v.taxaGateway != null && <> · tarifa {moeda(v.taxaGateway)}</>}
+                        {v.valorLiquidoPlataforma != null && <> · plataforma {moeda(v.valorLiquidoPlataforma)}</>}
+                      </p>
+                    </div>
+                    {acoes(v)}
                   </div>
                 </div>
               ))}

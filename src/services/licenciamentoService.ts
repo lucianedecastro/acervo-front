@@ -9,6 +9,10 @@ import {
   ResultadoSimulacaoDTO,
   ExtratoLicenciamentoDTO,
   TransacaoLicenciamentoDTO,
+  EfetivarLicenciamentoDTO,
+  ProntidaoPagamentos,
+  ContaRecebimento,
+  SubcontaPagamentoDTO,
 } from "@/types/licenciamento"
 
 export const licenciamentoService = {
@@ -82,5 +86,46 @@ export const licenciamentoService = {
       payload
     )
     return response.data
+  },
+
+  /* ======================
+     COBRANÇA (ASAAS)
+     ====================== */
+
+  /** Gera a cobrança com split. A venda volta com o link de pagamento (ou erroGateway). */
+  async efetivar(payload: EfetivarLicenciamentoDTO): Promise<TransacaoLicenciamentoDTO> {
+    return (await api.post<TransacaoLicenciamentoDTO>("/licenciamento/efetivar", payload)).data
+  },
+
+  /** Busca a cobrança no Asaas e atualiza status, tarifa e valores líquidos. */
+  async sincronizar(transacaoId: string): Promise<TransacaoLicenciamentoDTO> {
+    return (await api.post<TransacaoLicenciamentoDTO>(`/licenciamento/admin/transacoes/${transacaoId}/sincronizar`)).data
+  },
+
+  /** Só sandbox: marca como paga no Asaas e concilia. */
+  async simularPagamento(transacaoId: string): Promise<TransacaoLicenciamentoDTO> {
+    return (await api.post<TransacaoLicenciamentoDTO>(`/licenciamento/admin/transacoes/${transacaoId}/simular-pagamento`)).data
+  },
+
+  async prontidao(): Promise<ProntidaoPagamentos> {
+    return (await api.get<ProntidaoPagamentos>("/licenciamento/admin/prontidao")).data
+  },
+
+  /* ======================
+     CONTAS DE RECEBIMENTO
+     ====================== */
+
+  async listarRecebimentos(): Promise<ContaRecebimento[]> {
+    return (await api.get<ContaRecebimento[]>("/atletas/admin/recebimentos")).data
+  },
+
+  /** walletId de uma conta Asaas que a atleta já tem. Vazio desvincula. */
+  async definirWallet(atletaId: string, walletId: string): Promise<ContaRecebimento> {
+    return (await api.put<ContaRecebimento>(`/atletas/${atletaId}/gateway/wallet`, { walletId })).data
+  },
+
+  /** Cria subconta no Asaas (exige conta principal com CNPJ). */
+  async criarSubconta(atletaId: string, dados: SubcontaPagamentoDTO): Promise<ContaRecebimento> {
+    return (await api.post<ContaRecebimento>(`/atletas/${atletaId}/gateway/subconta`, dados)).data
   },
 }

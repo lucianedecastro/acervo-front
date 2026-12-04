@@ -13,6 +13,10 @@ export interface AdminDashboardStatsDTO {
   itensAguardandoPublicacao: number;
   faturamentoTotalBruto: number;
   totalComissoesPlataforma: number;
+  /** Tarifas do Asaas nas vendas pagas (saem da parte da plataforma). */
+  totalTaxasGateway?: number;
+  /** Comissões menos tarifas. */
+  totalLiquidoPlataforma?: number;
 }
 
 export const adminDashboardService = {
