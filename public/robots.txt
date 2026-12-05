@@ -1,0 +1,12 @@
+# Acervo Carmen Lydia da Mulher Brasileira no Esporte
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /login
+Disallow: /esqueci-senha
+Disallow: /redefinir-senha
+Disallow: /atleta/registro
+Disallow: /fotografa/registro
+
+Sitemap: https://www.acervodaatletabrasileira.com.br/sitemap.xml

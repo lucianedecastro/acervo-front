@@ -1,0 +1,188 @@
+/* =====================================================
+   SEO — metadados das páginas públicas
+   Funções puras (sem DOM): usadas pelo React no navegador
+   (useSeo) e pelo middleware da Vercel, que entrega a
+   página já preenchida para buscadores e para as prévias
+   de WhatsApp, Facebook, LinkedIn e Telegram.
+   ===================================================== */
+
+export const SITE_URL = "https://www.acervodaatletabrasileira.com.br"
+export const NOME_SITE = "Acervo Carmen Lydia"
+export const NOME_COMPLETO = "Acervo Carmen Lydia da Mulher Brasileira no Esporte"
+export const DESCRICAO_PADRAO =
+  "Memória coletiva das mulheres no esporte brasileiro: acervo de pesquisa e banco de imagens que reconhece as atletas como titulares dos seus próprios acervos."
+export const IMAGEM_PADRAO = `${SITE_URL}/og-image.png`
+
+export interface Seo {
+  titulo: string
+  descricao: string
+  url: string
+  imagem: string
+  imagemAlt: string
+  tipo: "website" | "profile" | "article"
+  jsonLd?: Record<string, unknown>
+}
+
+/* Formatos mínimos que as funções precisam (iguais aos DTOs públicos da API) */
+export interface AtletaParaSeo {
+  nome: string
+  nomeSocial?: string | null
+  slug: string
+  biografia?: string | null
+  fotoDestaqueUrl?: string | null
+  fotoDestaque?: { url?: string | null } | null
+  fotoPerfil?: { url?: string | null } | null
+}
+
+export interface ModalidadeParaSeo {
+  nome: string
+  slug: string
+  historia?: string | null
+  fotos?: { urlVisualizacao?: string; publicId?: string; destaque?: boolean }[] | null
+  fotoDestaquePublicId?: string | null
+}
+
+const ENTIDADES: Record<string, string> = {
+  "&nbsp;": " ",
+  "&amp;": "&",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&#39;": "'",
+  "&apos;": "'",
+}
+
+/** HTML do editor → texto corrido */
+export function textoPuro(html: string | null | undefined): string {
+  if (!html) return ""
+  return html
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<\/(p|h[1-6]|li|div|br)>/gi, " ")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&[a-z#0-9]+;/gi, (e) => ENTIDADES[e.toLowerCase()] ?? " ")
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
+/** Corta no limite sem quebrar palavra (descrições ficam até ~160 caracteres no Google) */
+export function resumir(texto: string, max = 160): string {
+  if (texto.length <= max) return texto
+  const corte = texto.slice(0, max - 1)
+  const ultimoEspaco = corte.lastIndexOf(" ")
+  return `${corte.slice(0, ultimoEspaco > 80 ? ultimoEspaco : corte.length).replace(/[\s,;:.]+$/, "")}…`
+}
+
+export function seoPadrao(caminho = "/"): Seo {
+  return {
+    titulo: NOME_COMPLETO,
+    descricao: DESCRICAO_PADRAO,
+    url: `${SITE_URL}${caminho}`,
+    imagem: IMAGEM_PADRAO,
+    imagemAlt: "Monograma CL do Acervo Carmen Lydia ao lado do nome do acervo.",
+    tipo: "website",
+  }
+}
+
+export function seoAtleta(atleta: AtletaParaSeo, modalidades: string[] = []): Seo {
+  const nome = atleta.nomeSocial?.trim() || atleta.nome
+  const url = `${SITE_URL}/atleta/${atleta.slug}`
+  const bio = textoPuro(atleta.biografia)
+  const esporte = modalidades.length ? ` (${modalidades.join(", ")})` : ""
+  const descricao = bio
+    ? resumir(bio)
+    : resumir(`${nome}${esporte}: trajetória, fotos e documentos no ${NOME_COMPLETO}.`)
+  const foto = atleta.fotoDestaque?.url || atleta.fotoDestaqueUrl || atleta.fotoPerfil?.url || ""
+
+  const pessoa: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: nome,
+    url,
+    description: descricao,
+    gender: "Female",
+    nationality: { "@type": "Country", name: "Brasil" },
+    jobTitle: modalidades.length ? `Atleta de ${modalidades.join(", ")}` : "Atleta",
+    subjectOf: { "@type": "WebSite", name: NOME_COMPLETO, url: SITE_URL },
+  }
+  if (atleta.nomeSocial && atleta.nomeSocial.trim() !== atleta.nome) pessoa.alternateName = atleta.nome
+  if (modalidades.length) pessoa.knowsAbout = modalidades
+  if (foto) pessoa.image = foto
+
+  return {
+    titulo: `${nome}${esporte} | ${NOME_SITE}`,
+    descricao,
+    url,
+    imagem: foto || IMAGEM_PADRAO,
+    imagemAlt: foto ? `Foto de ${nome}` : "Monograma CL do Acervo Carmen Lydia.",
+    tipo: "profile",
+    jsonLd: pessoa,
+  }
+}
+
+export function seoModalidade(m: ModalidadeParaSeo): Seo {
+  const url = `${SITE_URL}/modalidades/${m.slug}`
+  const historia = textoPuro(m.historia)
+  const descricao = historia
+    ? resumir(historia)
+    : resumir(`${m.nome}: a história das mulheres brasileiras na modalidade, no ${NOME_COMPLETO}.`)
+  const destaque =
+    m.fotos?.find((f) => f.publicId && f.publicId === m.fotoDestaquePublicId) ||
+    m.fotos?.find((f) => f.destaque) ||
+    m.fotos?.[0]
+  const foto = destaque?.urlVisualizacao || ""
+
+  return {
+    titulo: `${m.nome} | ${NOME_SITE}`,
+    descricao,
+    url,
+    imagem: foto || IMAGEM_PADRAO,
+    imagemAlt: foto ? `Foto de ${m.nome} no acervo` : "Monograma CL do Acervo Carmen Lydia.",
+    tipo: "article",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: `${m.nome} — mulheres no esporte brasileiro`,
+      url,
+      description: descricao,
+      isPartOf: { "@type": "WebSite", name: NOME_COMPLETO, url: SITE_URL },
+    },
+  }
+}
+
+function escapar(v: string): string {
+  return v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+}
+
+/** Bloco de <head> (título + meta tags + JSON-LD) para o HTML servido aos robôs */
+export function tagsHead(seo: Seo): string {
+  const meta = (atr: "name" | "property", chave: string, valor: string) =>
+    `<meta ${atr}="${chave}" content="${escapar(valor)}" />`
+  const linhas = [
+    `<title>${escapar(seo.titulo)}</title>`,
+    meta("name", "description", seo.descricao),
+    `<link rel="canonical" href="${escapar(seo.url)}" />`,
+    meta("property", "og:type", seo.tipo),
+    meta("property", "og:locale", "pt_BR"),
+    meta("property", "og:site_name", NOME_SITE),
+    meta("property", "og:url", seo.url),
+    meta("property", "og:title", seo.titulo),
+    meta("property", "og:description", seo.descricao),
+    meta("property", "og:image", seo.imagem),
+    meta("property", "og:image:alt", seo.imagemAlt),
+    meta("name", "twitter:card", "summary_large_image"),
+    meta("name", "twitter:title", seo.titulo),
+    meta("name", "twitter:description", seo.descricao),
+    meta("name", "twitter:image", seo.imagem),
+  ]
+  if (seo.imagem === IMAGEM_PADRAO) {
+    linhas.push(meta("property", "og:image:width", "1200"), meta("property", "og:image:height", "630"))
+  }
+  if (seo.jsonLd) {
+    // "<" escapado para que nenhum texto da biografia feche a tag script
+    linhas.push(
+      `<script type="application/ld+json">${JSON.stringify(seo.jsonLd).replace(/</g, "\\u003c")}</script>`
+    )
+  }
+  return linhas.join("\n    ")
+}

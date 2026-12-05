@@ -7,6 +7,8 @@ import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
 import CardItemAcervo from "@/components/CardItemAcervo"
 import { htmlSeguro } from "@/utils/html"
 import { ArrowLeft } from "lucide-react"
+import { useSeo } from "@/seo/useSeo"
+import { seoModalidade } from "@/seo/metadados"
 
 export default function ModalidadeDetail() {
   const { slug } = useParams<{ slug: string }>()
@@ -16,6 +18,8 @@ export default function ModalidadeDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [itens, setItens] = useState<ItemAcervoResponseDTO[]>([])
+
+  useSeo(modalidade ? seoModalidade(modalidade) : null)
 
   useEffect(() => {
     if (!slug) {
