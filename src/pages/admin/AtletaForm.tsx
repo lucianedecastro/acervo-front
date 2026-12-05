@@ -42,6 +42,9 @@ export default function AtletaForm() {
 
   const [statusAtleta, setStatusAtleta] = useState<StatusAtleta>("ATIVO")
   const [pioneira, setPioneira] = useState(false)
+  const [slugAtual, setSlugAtual] = useState("")
+  const [nomeSalvo, setNomeSalvo] = useState("")
+  const [atualizandoSlug, setAtualizandoSlug] = useState(false)
   const [statusVerificacao, setStatusVerificacao] =
     useState<StatusVerificacao>("PENDENTE")
   const [observacoesAdmin, setObservacoesAdmin] = useState("")
@@ -106,6 +109,8 @@ export default function AtletaForm() {
           const data = await atletaService.buscarPorId(id)
 
           setNome(data.nome || "")
+          setNomeSalvo(data.nome || "")
+          setSlugAtual(data.slug || "")
           setNomeSocial(data.nomeSocial || "")
           setEmail(data.email || "")
           setCpf(data.cpf || "")
@@ -124,6 +129,23 @@ export default function AtletaForm() {
 
     init()
   }, [id, isEditing])
+
+  const slugProposto = gerarSlug(nomeSalvo)
+  const nomeAlterado = nome.trim() !== nomeSalvo.trim()
+
+  async function atualizarEndereco() {
+    if (!id) return
+    setAtualizandoSlug(true)
+    try {
+      const atualizada = await atletaService.atualizarSlug(id)
+      setSlugAtual(atualizada.slug || "")
+    } catch (err) {
+      console.error("Erro ao atualizar endereço:", err)
+      alert("Não foi possível atualizar o endereço. Tente de novo.")
+    } finally {
+      setAtualizandoSlug(false)
+    }
+  }
 
   /* =====================
      SUBMIT
@@ -204,6 +226,37 @@ export default function AtletaForm() {
           className="w-full border border-acl-line p-3"
           required
         />
+
+        {isEditing && slugAtual && (
+          <div className="text-sm text-acl-muted space-y-2">
+            <p>
+              Endereço público: <code className="text-acl-ink">/atleta/{slugAtual}</code>
+            </p>
+            {nomeAlterado ? (
+              <p>Salve o novo nome para poder atualizar o endereço.</p>
+            ) : (
+              slugProposto &&
+              slugProposto !== slugAtual && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <span>
+                    Pelo nome atual, o endereço seria <code className="text-acl-ink">/atleta/{slugProposto}</code>.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={atualizarEndereco}
+                    disabled={atualizandoSlug}
+                    className="border border-acl-gold text-acl-gold-text px-3 py-1.5 rounded hover:bg-acl-gold/10 disabled:opacity-50"
+                  >
+                    {atualizandoSlug ? "Atualizando..." : "Atualizar endereço"}
+                  </button>
+                  <span className="w-full text-xs">
+                    O endereço antigo continua funcionando e leva para o novo.
+                  </span>
+                </div>
+              )
+            )}
+          </div>
+        )}
 
         <select
           value={categoria}
@@ -394,4 +447,16 @@ export default function AtletaForm() {
       </div>
     </form>
   )
+}
+
+/** Mesmo cálculo de slug da API (AtletaService.generateSlug) */
+function gerarSlug(nome: string): string {
+  return nome
+    .trim()
+    .replace(/\s/g, "-")
+    .normalize("NFD")
+    .replace(/[^\w-]/g, "")
+    .toLowerCase()
+    .replace(/-{2,}/g, "-")
+    .replace(/(^-|-$)/g, "")
 }

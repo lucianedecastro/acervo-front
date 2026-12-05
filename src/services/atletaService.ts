@@ -116,6 +116,12 @@ export const atletaService = {
     return response.data
   },
 
+  /** Refaz o endereço público (slug) a partir do nome salvo; o antigo segue redirecionando (admin) */
+  async atualizarSlug(id: string): Promise<Atleta> {
+    const response = await api.patch<Atleta>(`/atletas/${id}/slug`)
+    return response.data
+  },
+
   /** Marca ou desmarca a atleta como pioneira (admin) */
   async definirPioneira(id: string, valor: boolean): Promise<Atleta> {
     const response = await api.patch<Atleta>(`/atletas/${id}/pioneira`, null, { params: { valor } })
