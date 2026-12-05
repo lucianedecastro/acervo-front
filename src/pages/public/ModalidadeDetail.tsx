@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react"
-import { useParams, useNavigate } from "react-router-dom"
+import { useParams, useNavigate, Link } from "react-router-dom"
 import { modalidadeService } from "@/services/modalidadeService"
 import { ModalidadePublicaDTO } from "@/types/modalidade"
 import { itemAcervoService } from "@/services/itemAcervoService"
+import { atletaService } from "@/services/atletaService"
+import { Atleta } from "@/types/atleta"
 import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
 import CardItemAcervo from "@/components/CardItemAcervo"
 import { htmlSeguro } from "@/utils/html"
+import { navegarLinksInternos } from "@/utils/linksInternos"
 import { ArrowLeft } from "lucide-react"
 import { useSeo } from "@/seo/useSeo"
 import { seoModalidade } from "@/seo/metadados"
@@ -18,6 +21,7 @@ export default function ModalidadeDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [itens, setItens] = useState<ItemAcervoResponseDTO[]>([])
+  const [atletas, setAtletas] = useState<Atleta[]>([])
 
   useSeo(modalidade ? seoModalidade(modalidade) : null)
 
@@ -37,6 +41,17 @@ export default function ModalidadeDetail() {
           .listarPorModalidade(data.id)
           .then(setItens)
           .catch(() => setItens([]))
+        // Atletas desta modalidade, em ordem alfabética (sem hierarquia)
+        atletaService
+          .listarPublico()
+          .then((todas) =>
+            setAtletas(
+              todas
+                .filter((a) => idsDeModalidade(a).includes(data.id))
+                .sort((x, y) => nomeExibido(x).localeCompare(nomeExibido(y), "pt-BR"))
+            )
+          )
+          .catch(() => setAtletas([]))
       })
       .catch((err) => {
         console.error("Erro ao buscar modalidade:", err)
@@ -124,11 +139,9 @@ export default function ModalidadeDetail() {
 
           {modalidade.historia ? (
             <div
-              className="prose prose-sm max-w-none text-acl-ink-soft"
+              className="texto-rico"
+              onClick={navegarLinksInternos(navigate)}
               dangerouslySetInnerHTML={{ __html: htmlSeguro(modalidade.historia) }}
-              style={{
-                lineHeight: "1.8",
-              }}
             />
           ) : (
             <p className="text-acl-muted">
@@ -137,6 +150,29 @@ export default function ModalidadeDetail() {
           )}
         </div>
       </section>
+
+      {/* Atletas desta modalidade: só o nome, com link para o perfil */}
+      {atletas.length > 0 && (
+        <section className="py-14 px-6 bg-acl-cream border-t border-acl-line">
+          <div className="max-w-3xl mx-auto">
+            <h2 className="mb-3">Atletas desta modalidade no Acervo</h2>
+            <div className="w-12 h-px bg-acl-gold-deep mb-8" />
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 border-t border-acl-line">
+              {atletas.map((a) => (
+                <li key={a.id} className="border-b border-acl-line">
+                  <Link
+                    to={`/atleta/${a.slug}`}
+                    className="group flex items-center justify-between py-3 font-serif text-lg text-acl-ink hover:text-acl-gold-text"
+                  >
+                    {nomeExibido(a)}
+                    <span aria-hidden="true" className="text-acl-gold-deep transition-transform group-hover:translate-x-1">→</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* Itens do acervo desta modalidade */}
       {itens.length > 0 && (
@@ -182,4 +218,14 @@ export default function ModalidadeDetail() {
       )}
     </div>
   )
+}
+
+/** A API pública pode devolver os vínculos como modalidadesIds ou modalidades */
+function idsDeModalidade(a: Atleta): string[] {
+  const x = a as Atleta & { modalidades?: string[] | null }
+  return [...(a.modalidadesIds || []), ...(x.modalidades || [])]
+}
+
+function nomeExibido(a: Atleta): string {
+  return a.nomeSocial?.trim() || a.nome
 }
