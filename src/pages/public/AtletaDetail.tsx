@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react"
 
 import CardItemAcervo from "@/components/CardItemAcervo"
 import { htmlSeguro } from "@/utils/html"
+import { navegarLinksInternos } from "@/utils/linksInternos"
 import { pioneiraService } from "@/services/pioneiraService"
 import { MarcoPioneiro } from "@/types/pioneira"
 import { modalidadeService } from "@/services/modalidadeService"
@@ -151,9 +152,9 @@ export default function AtletaDetail() {
           <div className="w-12 h-px bg-acl-gold-deep mb-8" />
           {atleta.biografia ? (
             <div
-              className="prose prose-sm max-w-none text-acl-ink-soft"
+              className="texto-rico"
+              onClick={navegarLinksInternos(navigate)}
               dangerouslySetInnerHTML={{ __html: htmlSeguro(atleta.biografia) }}
-              style={{ lineHeight: "1.8" }}
             />
           ) : (
             <p className="text-acl-muted italic">

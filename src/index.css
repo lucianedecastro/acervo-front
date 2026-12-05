@@ -129,6 +129,60 @@ a {
    COMPONENTES CUSTOMIZADOS
    ========================= */
 @layer components {
+  /* Texto vindo do editor (biografias e histórias das modalidades).
+     Sem o plugin de tipografia, o reset do Tailwind zera margens e listas:
+     aqui devolvemos o ritmo de leitura editorial. */
+  .texto-rico {
+    @apply max-w-none text-acl-ink-soft;
+    font-size: 1.0625rem;
+    line-height: 1.8;
+  }
+  .texto-rico > * + * {
+    margin-top: 1.1em;
+  }
+  .texto-rico h2,
+  .texto-rico h3 {
+    @apply text-acl-ink;
+    margin-top: 2.2em;
+    margin-bottom: -0.2em;
+  }
+  .texto-rico h2 {
+    font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  }
+  .texto-rico h3 {
+    font-size: clamp(1.2rem, 2vw, 1.4rem);
+  }
+  .texto-rico > :first-child {
+    margin-top: 0;
+  }
+  .texto-rico a {
+    @apply text-acl-gold-text underline decoration-acl-gold/60 underline-offset-4;
+    @apply hover:decoration-acl-gold-text;
+  }
+  .texto-rico strong {
+    @apply font-semibold text-acl-ink;
+  }
+  .texto-rico ul,
+  .texto-rico ol {
+    padding-left: 1.4em;
+  }
+  .texto-rico ul {
+    list-style: disc;
+  }
+  .texto-rico ol {
+    list-style: decimal;
+  }
+  .texto-rico li + li {
+    margin-top: 0.4em;
+  }
+  .texto-rico li::marker {
+    @apply text-acl-gold-deep;
+  }
+  .texto-rico blockquote {
+    @apply border-l-2 border-acl-gold pl-5 italic;
+    font-family: 'Fraunces', Georgia, serif;
+  }
+
   .btn-primary {
     @apply inline-block bg-acl-gold text-acl-ink font-medium text-sm px-7 py-3 rounded-sm;
     @apply hover:bg-acl-gold-deep transition-colors duration-200;
