@@ -8,9 +8,11 @@ const CLOUDINARY_BASE = "https://res.cloudinary.com/dcet9fpu0/image/upload";
 
 /**
  * Public ID da marca d'água (logo do Acervo, PNG com transparência).
- * Em URLs de overlay, as barras de pasta viram ":" (acervo/x → acervo:x).
+ * Enviada pela Media Library (pasta acervo); com pastas dinâmicas o
+ * Public ID não leva o nome da pasta. Se levasse, a barra viraria ":"
+ * na URL de overlay (acervo/x → acervo:x).
  */
-const WATERMARK_PUBLIC_ID = "acervo:watermark_acervo_d81v5z";
+const WATERMARK_PUBLIC_ID = "marca-dagua_lfql5d";
 
 /**
  * Camada de marca d'água (sintaxe de overlay em três partes do Cloudinary):
@@ -88,7 +90,7 @@ export function cloudinaryImage({
   /**
    * 5. Detalhe do Item: largura limitada + marca d'água central
    */
-  return `${CLOUDINARY_BASE}/c_limit,w_1200/${marcaDagua(0.5, 35, "g_center")}/${v}/${cleanId}.jpg`;
+  return `${CLOUDINARY_BASE}/c_limit,w_1200/${marcaDagua(0.5, 40, "g_center")}/${v}/${cleanId}.jpg`;
 }
 /**
  * URL da capa de um item do acervo: foto marcada como destaque,
