@@ -39,6 +39,11 @@ export default function AtletaDetail() {
         setLoading(true)
         setError(null)
         const data = await atletaService.buscarPerfilPublico(slug as string)
+        // Endereço antigo (o nome foi corrigido): leva ao endereço atual
+        if (data.atleta.slug && data.atleta.slug !== slug) {
+          navigate(`/atleta/${data.atleta.slug}`, { replace: true })
+          return
+        }
         setAtleta(data.atleta)
         setItensAcervo(data.itens || [])
         // Marcos pioneiros da atleta: se falhar, o perfil segue normal
@@ -63,7 +68,7 @@ export default function AtletaDetail() {
     }
 
     carregar()
-  }, [slug])
+  }, [slug, navigate])
 
   useSeo(atleta ? seoAtleta(atleta, nomesModalidades) : null)
 

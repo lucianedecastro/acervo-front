@@ -117,6 +117,11 @@ export default async function middleware(request: Request) {
       `/atletas/perfil/${encodeURIComponent(slug)}`
     )
     if (!perfil?.atleta) return next()
+    // Endereço antigo: redirecionamento permanente para o atual
+    const atual = (perfil.atleta as { slug?: string }).slug
+    if (atual && atual !== decodeURIComponent(slug)) {
+      return Response.redirect(new URL(`/atleta/${encodeURIComponent(atual)}`, url), 301)
+    }
     const ids = perfil.atleta.modalidadesIds || []
     const todas = ids.length ? await buscarJson<{ id: string; nome: string }[]>("/modalidades", 4000) : null
     const nomes = (todas || []).filter((m) => ids.includes(m.id)).map((m) => m.nome)
