@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom"
+
 export default function Sobre() {
   return (
     <div className="bg-acl-cream min-h-screen">
@@ -9,6 +11,12 @@ export default function Sobre() {
           <h1 className="font-serif text-2xl md:text-4xl text-acl-cream leading-tight">
             Acervo "Carmen Lydia" da Mulher Brasileira no Esporte
           </h1>
+          <Link
+            to="/carmen-lydia"
+            className="inline-block mt-6 text-sm text-acl-gold hover:text-acl-cream underline underline-offset-4 transition-colors"
+          >
+            Quem foi Carmen Lydia
+          </Link>
         </div>
       </section>
 

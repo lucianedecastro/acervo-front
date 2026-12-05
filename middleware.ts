@@ -8,7 +8,8 @@
    JavaScript, então aqui:
 
    1. /sitemap.xml é gerado na hora a partir da API pública;
-   2. robôs que abrem /atleta/:slug ou /modalidades/:slug
+   2. robôs que abrem /atleta/:slug, /modalidades/:slug ou
+      /carmen-lydia
       recebem o index.html já com título, descrição, prévia,
       ficha estruturada (JSON-LD) e o texto da biografia.
 
@@ -23,12 +24,14 @@ import {
   ModalidadeParaSeo,
   seoAtleta,
   seoModalidade,
+  seoCarmenLydia,
+  TEXTO_CARMEN_LYDIA,
   tagsHead,
   textoPuro,
 } from "./src/seo/metadados"
 
 export const config = {
-  matcher: ["/sitemap.xml", "/atleta/:slug", "/modalidades/:slug"],
+  matcher: ["/sitemap.xml", "/carmen-lydia", "/atleta/:slug", "/modalidades/:slug"],
 }
 
 const API_URL = (process.env.VITE_API_URL || "https://acervo-api.onrender.com").replace(/\/$/, "")
@@ -81,7 +84,7 @@ async function sitemap(): Promise<Response> {
     buscarJson<{ id?: string }[]>("/pioneiras", 20000),
   ])
 
-  const caminhos = ["/", "/atletas", "/modalidades", "/pioneiras", "/sobre", "/arquitetura", "/acessibilidade"]
+  const caminhos = ["/", "/atletas", "/modalidades", "/pioneiras", "/carmen-lydia", "/sobre", "/arquitetura", "/acessibilidade"]
   for (const a of atletas || []) if (a.slug) caminhos.push(`/atleta/${encodeURIComponent(a.slug)}`)
   for (const m of modalidades || []) if (m.slug) caminhos.push(`/modalidades/${encodeURIComponent(m.slug)}`)
   for (const p of marcos || []) if (p.id) caminhos.push(`/pioneiras/${encodeURIComponent(p.id)}`)
@@ -108,6 +111,10 @@ export default async function middleware(request: Request) {
 
   const ua = request.headers.get("user-agent") || ""
   if (!ROBOS.test(ua)) return next()
+
+  if (url.pathname.replace(/\/$/, "") === "/carmen-lydia") {
+    return paginaComSeo(request, seoCarmenLydia(), "Carmen Lydia, a menina que saltava da ponte", TEXTO_CARMEN_LYDIA)
+  }
 
   const [, rota, slug] = url.pathname.split("/")
   if (!slug || RESERVADOS.has(slug)) return next()
