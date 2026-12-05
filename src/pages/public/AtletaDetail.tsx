@@ -9,6 +9,9 @@ import CardItemAcervo from "@/components/CardItemAcervo"
 import { htmlSeguro } from "@/utils/html"
 import { pioneiraService } from "@/services/pioneiraService"
 import { MarcoPioneiro } from "@/types/pioneira"
+import { modalidadeService } from "@/services/modalidadeService"
+import { useSeo } from "@/seo/useSeo"
+import { seoAtleta } from "@/seo/metadados"
 
 const categoriaLabel: Record<string, string> = {
   ATIVA: "Ativa",
@@ -23,6 +26,7 @@ export default function AtletaDetail() {
   const [atleta, setAtleta] = useState<Atleta | null>(null)
   const [itensAcervo, setItensAcervo] = useState<ItemAcervoResponseDTO[]>([])
   const [marcos, setMarcos] = useState<MarcoPioneiro[]>([])
+  const [nomesModalidades, setNomesModalidades] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -41,6 +45,14 @@ export default function AtletaDetail() {
           .listar({ atletaId: data.atleta.id })
           .then(setMarcos)
           .catch(() => setMarcos([]))
+        // Nomes das modalidades para o título e a ficha do Google
+        const ids = data.atleta.modalidadesIds || []
+        if (ids.length) {
+          modalidadeService
+            .listarPublico()
+            .then((todas) => setNomesModalidades(todas.filter((m) => ids.includes(m.id)).map((m) => m.nome)))
+            .catch(() => setNomesModalidades([]))
+        }
       } catch (err) {
         console.error("Erro ao carregar perfil público:", err)
         setError("Perfil não encontrado ou temporariamente indisponível.")
@@ -51,6 +63,8 @@ export default function AtletaDetail() {
 
     carregar()
   }, [slug])
+
+  useSeo(atleta ? seoAtleta(atleta, nomesModalidades) : null)
 
   if (loading)
     return (

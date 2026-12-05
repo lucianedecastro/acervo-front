@@ -18,7 +18,10 @@ export default function AnunciadorDeRota() {
     const espera = window.setTimeout(() => {
       const h1 = document.querySelector("#conteudo h1")?.textContent?.trim()
       const titulo = h1 || NOME_DO_SITE
-      document.title = h1 ? `${h1} | ${NOME_DO_SITE}` : NOME_DO_SITE
+      // Páginas com SEO próprio (useSeo) já definiram um título mais completo
+      if (!document.getElementById("seo-canonico")) {
+        document.title = h1 ? `${h1} | ${NOME_DO_SITE}` : NOME_DO_SITE
+      }
 
       if (!primeiraCarga.current) {
         setAviso(`Página carregada: ${titulo}`)
