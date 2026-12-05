@@ -227,6 +227,25 @@ export default function AtletaForm() {
           required
         />
 
+        <div className="space-y-1">
+          <label htmlFor="nova-senha" className="text-sm text-acl-muted">
+            {isEditing ? "Nova senha de acesso (opcional)" : "Senha de acesso (opcional)"}
+          </label>
+          <input
+            id="nova-senha"
+            type="password"
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+            autoComplete="new-password"
+            minLength={8}
+            placeholder={isEditing ? "Deixe em branco para manter a senha atual" : "Mínimo de 8 caracteres"}
+            className="w-full border border-acl-line p-3"
+          />
+          <p className="text-xs text-acl-muted">
+            Use para contas de teste ou quando a atleta não tem e-mail válido para recuperar a senha.
+          </p>
+        </div>
+
         {isEditing && slugAtual && (
           <div className="text-sm text-acl-muted space-y-2">
             <p>
