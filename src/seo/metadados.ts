@@ -150,6 +150,46 @@ export function seoModalidade(m: ModalidadeParaSeo): Seo {
   }
 }
 
+export const IMAGEM_CARMEN_LYDIA = `${SITE_URL}/carmen-lydia/og.jpg`
+
+export function seoCarmenLydia(): Seo {
+  const url = `${SITE_URL}/carmen-lydia`
+  const descricao =
+    "Rio de Janeiro, 1916: Carmen Lydia nadou, saltou e dançou quando ainda não existiam provas femininas. A história da atleta que dá nome ao Acervo."
+  return {
+    titulo: `Carmen Lydia, a menina que saltava da ponte | ${NOME_SITE}`,
+    descricao,
+    url,
+    imagem: IMAGEM_CARMEN_LYDIA,
+    imagemAlt: "Carmen Lydia em pleno salto sobre o mar do Rio de Janeiro, em 1916.",
+    tipo: "article",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: "Carmen Lydia, a menina que saltava da ponte",
+      description: descricao,
+      url,
+      image: IMAGEM_CARMEN_LYDIA,
+      inLanguage: "pt-BR",
+      author: { "@type": "Person", name: "Luciane de Castro" },
+      publisher: { "@type": "Organization", name: NOME_COMPLETO, url: SITE_URL },
+      about: {
+        "@type": "Person",
+        name: "Carmen Lydia",
+        alternateName: "Maria Carmen Brandão",
+        gender: "Female",
+        nationality: { "@type": "Country", name: "Brasil" },
+        description: "Nadadora, saltadora e bailarina carioca; fundou o Grupo dos Amphibios em 1916.",
+      },
+      isPartOf: { "@type": "WebSite", name: NOME_COMPLETO, url: SITE_URL },
+    },
+  }
+}
+
+/** Texto curto para quem abre a página sem JavaScript (robôs) */
+export const TEXTO_CARMEN_LYDIA =
+  "Em janeiro de 1916, por iniciativa de Carmen Lydia, nasceu no Rio de Janeiro o Grupo dos Amphibios, agremiação de moças dedicadas à natação. Carmen venceu os 50 metros na festa inaugural, saltava da ponte presidencial do Flamengo e do Pavilhão de Regatas de Botafogo e foi chamada de \"Kellerman brasileira\". O Flamengo tentou inscrevê-la em provas oficiais, mas a Federação de Remo recusou: não existiam provas femininas. Bailarina, dançou no Theatro Municipal em 1916 e, como Maria Carmen Brandão, formou gerações de bailarinos em São Paulo. Carmen competiu antes mesmo de existir onde competir."
+
 function escapar(v: string): string {
   return v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 }
@@ -175,7 +215,7 @@ export function tagsHead(seo: Seo): string {
     meta("name", "twitter:description", seo.descricao),
     meta("name", "twitter:image", seo.imagem),
   ]
-  if (seo.imagem === IMAGEM_PADRAO) {
+  if (seo.imagem === IMAGEM_PADRAO || seo.imagem === IMAGEM_CARMEN_LYDIA) {
     linhas.push(meta("property", "og:image:width", "1200"), meta("property", "og:image:height", "630"))
   }
   if (seo.jsonLd) {
