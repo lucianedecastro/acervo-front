@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Outlet, Link, useNavigate } from "react-router-dom"
 import { useAuth } from "@/auth/AuthContext"
 import { Menu, X } from "lucide-react"
+import LogoMarca from "@/components/LogoMarca"
 
 export default function LayoutPublic() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -37,9 +38,12 @@ export default function LayoutPublic() {
             {/* Logo */}
             <Link
               to="/"
-              className="font-serif text-xl md:text-2xl text-acl-ink tracking-tight"
+              className="flex items-center gap-3 font-serif text-xl md:text-2xl text-acl-ink tracking-tight"
             >
-              Acervo <span className="text-acl-gold-text">Carmen Lydia</span>
+              <LogoMarca className="h-8 md:h-9 w-auto shrink-0" />
+              <span>
+                Acervo <span className="text-acl-gold-text">Carmen Lydia</span>
+              </span>
             </Link>
 
             {/* Menu Desktop */}
@@ -154,8 +158,11 @@ export default function LayoutPublic() {
 
             {/* Coluna 1: Sobre */}
             <div>
-              <p className="font-serif text-xl mb-3">
-                Acervo <span className="text-acl-gold">Carmen Lydia</span>
+              <p className="flex items-center gap-3 font-serif text-xl mb-3">
+                <LogoMarca className="h-8 w-auto shrink-0" fundo="escuro" />
+                <span>
+                  Acervo <span className="text-acl-gold">Carmen Lydia</span>
+                </span>
               </p>
               <p className="text-sm text-acl-cream/70 leading-relaxed">
                 Plataforma digital dedicada à preservação, pesquisa e valorização dos acervos

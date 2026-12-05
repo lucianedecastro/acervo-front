@@ -19,6 +19,7 @@ import {
   X
 } from "lucide-react"
 import { useState, useEffect } from "react"
+import LogoMarca from "@/components/LogoMarca"
 
 export default function LayoutAdmin() {
   const navigate = useNavigate()
@@ -118,11 +119,14 @@ export default function LayoutAdmin() {
             <button
               type="button"
               onClick={() => navigate("/admin")}
-              className="text-left font-serif text-lg text-acl-ink leading-tight hover:text-acl-gold-text transition-colors"
+              className="flex items-center gap-3 text-left font-serif text-lg text-acl-ink leading-tight hover:text-acl-gold-text transition-colors"
             >
-              Admin
-              <br />
-              <span className="text-acl-gold-text text-base">Acervo Carmen Lydia</span>
+              <LogoMarca className="h-9 w-auto shrink-0" />
+              <span>
+                Admin
+                <br />
+                <span className="text-acl-gold-text text-base">Acervo Carmen Lydia</span>
+              </span>
             </button>
           )}
 
