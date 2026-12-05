@@ -1,0 +1,112 @@
+import { useEffect, useMemo, useState } from "react"
+import { autorizacaoImagemService } from "@/services/autorizacaoImagemService"
+import { atletaService } from "@/services/atletaService"
+import { AutorizacaoImagemItem } from "@/types/autorizacaoImagem"
+import CartaoAutorizacaoImagem, { OpcaoAtletaSimples } from "@/components/CartaoAutorizacaoImagem"
+import { mensagemDeErro } from "@/utils/erroApi"
+import { URL_MODELO_ANUENCIA } from "@/utils/autorizacaoImagem"
+import { Download, Search } from "lucide-react"
+
+type Filtro = "CONFERIR" | "BLOQUEADOS" | "LIBERADOS" | "TODOS"
+
+const FILTROS: { valor: Filtro; rotulo: string }[] = [
+  { valor: "CONFERIR", rotulo: "Termos para conferir" },
+  { valor: "BLOQUEADOS", rotulo: "Só editorial" },
+  { valor: "LIBERADOS", rotulo: "Comercial liberado" },
+  { valor: "TODOS", rotulo: "Todos" },
+]
+
+const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+
+export default function AdminAutorizacoesImagem() {
+  const [itens, setItens] = useState<AutorizacaoImagemItem[]>([])
+  const [atletas, setAtletas] = useState<OpcaoAtletaSimples[]>([])
+  const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState<string | null>(null)
+  const [filtro, setFiltro] = useState<Filtro>("TODOS")
+  const [busca, setBusca] = useState("")
+
+  useEffect(() => {
+    Promise.all([
+      autorizacaoImagemService.admin.listar(),
+      atletaService.listarTodasAdmin().catch(() => []),
+    ])
+      .then(([lista, todas]) => {
+        setItens(lista)
+        setAtletas(todas.map(a => ({ id: a.id, nome: a.nome })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")))
+        if (lista.some(i => i.aguardandoValidacao > 0)) setFiltro("CONFERIR")
+      })
+      .catch(err => setErro(mensagemDeErro(err, "Não foi possível carregar as autorizações.")))
+      .finally(() => setCarregando(false))
+  }, [])
+
+  const nomes = useMemo(() => Object.fromEntries(atletas.map(a => [a.id, a.nome])), [atletas])
+  const contagem = {
+    CONFERIR: itens.filter(i => i.aguardandoValidacao > 0).length,
+    BLOQUEADOS: itens.filter(i => !i.usoComercialLiberado).length,
+    LIBERADOS: itens.filter(i => i.usoComercialLiberado).length,
+    TODOS: itens.length,
+  }
+
+  const visiveis = itens.filter(i =>
+    (filtro === "TODOS"
+      || (filtro === "CONFERIR" && i.aguardandoValidacao > 0)
+      || (filtro === "BLOQUEADOS" && !i.usoComercialLiberado)
+      || (filtro === "LIBERADOS" && i.usoComercialLiberado))
+    && (!busca.trim() || semAcento([i.titulo, ...i.atletasIds.map(id => nomes[id] ?? "")].join(" ")).includes(semAcento(busca.trim()))))
+
+  const atualizar = (novo: AutorizacaoImagemItem) =>
+    setItens(lista => lista.map(i => (i.itemId === novo.itemId ? novo : i)))
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-serif text-2xl sm:text-3xl text-acl-ink mb-1">Autorizações de imagem</h1>
+        <p className="text-sm text-acl-muted max-w-3xl">
+          Outras pessoas que aparecem nos itens oferecidos para licenciamento. Sem a autorização de todas, o item
+          só pode ser licenciado para uso editorial, educativo e de pesquisa. Itens de memória não entram aqui.
+        </p>
+        <a href={URL_MODELO_ANUENCIA} download className="inline-flex items-center gap-1.5 text-sm text-acl-gold-text hover:underline mt-2">
+          <Download size={14} aria-hidden="true" /> Modelo do termo de anuência
+        </a>
+      </div>
+
+      <div className="card-editorial p-4 flex flex-col lg:flex-row gap-3 lg:items-center">
+        <div className="flex flex-wrap gap-2">
+          {FILTROS.map(f => (
+            <button key={f.valor} type="button" onClick={() => setFiltro(f.valor)} aria-pressed={filtro === f.valor}
+              className={`px-3 py-1.5 text-xs rounded-sm border ${filtro === f.valor
+                ? "bg-acl-ink text-acl-cream border-acl-ink" : "border-acl-line text-acl-ink-soft hover:border-acl-gold-deep"}`}>
+              {f.rotulo} ({contagem[f.valor]})
+            </button>
+          ))}
+        </div>
+        <div className="relative flex-1">
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-acl-muted" aria-hidden="true" />
+          <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar por item ou atleta"
+            aria-label="Buscar por item ou atleta"
+            className="w-full pl-9 pr-3 py-2 border border-acl-line rounded-sm text-sm focus:outline-none focus:border-acl-gold-deep" />
+        </div>
+      </div>
+
+      {carregando ? (
+        <p className="text-sm text-acl-muted" role="status">Carregando...</p>
+      ) : erro ? (
+        <p role="alert" className="text-sm text-acl-wine">{erro}</p>
+      ) : visiveis.length === 0 ? (
+        <p className="card-editorial p-8 text-center text-sm text-acl-muted">Nenhum item neste filtro.</p>
+      ) : (
+        <div className="space-y-4">
+          {visiveis.map(item => (
+            <div key={item.itemId} className="space-y-1">
+              <p className="text-xs text-acl-muted">
+                Titular: {item.atletasIds.length ? item.atletasIds.map(id => nomes[id] ?? id).join(", ") : "—"}
+              </p>
+              <CartaoAutorizacaoImagem item={item} atletas={atletas} modo="admin" onAtualizado={atualizar} />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
