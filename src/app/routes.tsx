@@ -39,6 +39,7 @@ import FotografaRegistroForm from "@/pages/public/FotografaRegistroForm"
 import EsqueciSenha from "@/pages/public/EsqueciSenha"
 import Acessibilidade from "@/pages/public/Acessibilidade"
 import RedefinirSenha from "@/pages/public/RedefinirSenha"
+import LicencaDownload from "@/pages/public/LicencaDownload"
 
 /* ======================
    Atleta – Protegido
@@ -62,6 +63,7 @@ import AdminConfiguracaoFiscal from "@/pages/admin/AdminConfiguracaoFiscal"
 import AdminContratos from "@/pages/admin/AdminContratos"
 import AdminRecebimentos from "@/pages/admin/AdminRecebimentos"
 import AdminVendas from "@/pages/admin/AdminVendas"
+import AdminPedidosLicenciamento from "@/pages/admin/AdminPedidosLicenciamento"
 import AdminSimulacaoLicenciamento from "@/pages/admin/AdminSimulacaoLicenciamento"
 import AdminExtratoAtleta from "@/pages/admin/AdminExtratoAtleta"
 
@@ -99,6 +101,9 @@ export function AppRoutes() {
 
         {/* Detalhe do Item do Acervo */}
         <Route path="/acervo/item/:id" element={<ItemAcervoDetail />} />
+
+        {/* Download do original licenciado (link do e-mail) */}
+        <Route path="/licenca/:token" element={<LicencaDownload />} />
 
         {/* Registro inicial da atleta */}
         <Route path="/atleta/registro" element={<AtletaRegistroForm />} />
@@ -186,6 +191,7 @@ export function AppRoutes() {
 
         {/* Licenciamento */}
         <Route path="licenciamentos" element={<AdminVendas />} />
+        <Route path="licenciamentos/pedidos" element={<AdminPedidosLicenciamento />} />
         <Route
           path="licenciamentos/simulacao"
           element={<AdminSimulacaoLicenciamento />}

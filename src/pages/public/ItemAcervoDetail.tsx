@@ -7,6 +7,7 @@ import { ArrowLeft, ShieldCheck, Download, Info, Tag } from "lucide-react"
 import { cloudinaryImage } from "@/utils/cloudinary"
 import { protecaoAnticopia } from "@/utils/protecaoImagem"
 import SeloAutenticidade from "@/components/SeloAutenticidade"
+import PedidoLicenciamentoModal from "@/components/PedidoLicenciamentoModal"
 
 export default function ItemAcervoDetail() {
   const { id } = useParams<{ id: string }>()
@@ -14,6 +15,7 @@ export default function ItemAcervoDetail() {
   const [item, setItem] = useState<ItemAcervoResponseDTO | null>(null)
   const [loading, setLoading] = useState(true)
   const [modalidade, setModalidade] = useState<{ nome: string; slug?: string } | null>(null)
+  const [pedindo, setPedindo] = useState(false)
 
   useEffect(() => {
     async function carregarItem() {
@@ -73,6 +75,7 @@ export default function ItemAcervoDetail() {
       : null
 
   const fotoPrincipal = urlComProtecao || null
+  const licenciavel = item.disponivelParaLicenciamento && item.status === "DISPONIVEL_LICENCIAMENTO"
 
   return (
     <div className="max-w-6xl mx-auto p-6 space-y-8 bg-acl-cream">
@@ -167,18 +170,31 @@ export default function ItemAcervoDetail() {
               <div>
                 <h4 className="text-xs text-acl-ink mb-1">Licenciamento de uso</h4>
                 <p className="text-xs text-acl-muted leading-relaxed">
-                  {item.disponivelParaLicenciamento
-                    ? "Disponível para publicações editoriais e comerciais."
+                  {licenciavel
+                    ? "Disponível para licenciamento. A curadoria analisa cada pedido e o original em alta resolução é entregue por e-mail após o pagamento."
                     : "Uso restrito a fins de pesquisa acadêmica e jornalística."}
                 </p>
               </div>
             </div>
 
-            <button className="w-full bg-acl-ink text-acl-cream text-sm py-3.5 flex items-center justify-center gap-3 hover:bg-acl-gold-deep hover:text-acl-ink transition-colors">
-              <Download size={16} />
-              Solicitar original em alta resolução
-            </button>
+            {licenciavel ? (
+              <button
+                onClick={() => setPedindo(true)}
+                className="w-full bg-acl-ink text-acl-cream text-sm py-3.5 flex items-center justify-center gap-3 hover:bg-acl-gold-deep hover:text-acl-ink transition-colors"
+              >
+                <Download size={16} />
+                Solicitar original em alta resolução
+              </button>
+            ) : (
+              <p className="text-xs text-acl-muted">
+                Para pesquisa, escreva para a curadoria pelo e-mail indicado no rodapé.
+              </p>
+            )}
           </div>
+
+          {pedindo && (
+            <PedidoLicenciamentoModal itemId={item.id} itemTitulo={item.titulo} onFechar={() => setPedindo(false)} />
+          )}
 
           <SeloAutenticidade item={item} />
 
