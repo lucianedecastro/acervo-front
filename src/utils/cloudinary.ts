@@ -7,21 +7,24 @@
 const CLOUDINARY_BASE = "https://res.cloudinary.com/dcet9fpu0/image/upload";
 
 /**
- * Public ID da marca d'água.
- * ⚠️ ATUALMENTE NÃO UTILIZADO NO DELIVERY
- *
- * MOTIVO:
- * - A sintaxe de overlay do Cloudinary é sensível
- * - Durante a fase de apresentação, priorizamos estabilidade visual
- * - A estratégia de watermark será retomada após a demo
- *
- * TODO (pós-apresentação):
- * - Reavaliar aplicação de watermark via:
- *   a) overlay correto em camada separada
- *   b) eager transformations no upload
- *   c) signed URLs
+ * Public ID da marca d'água (logo do Acervo, PNG com transparência).
+ * Enviada pela Media Library (pasta acervo); com pastas dinâmicas o
+ * Public ID não leva o nome da pasta. Se levasse, a barra viraria ":"
+ * na URL de overlay (acervo/x → acervo:x).
  */
-const WATERMARK_PUBLIC_ID = "acervo:watermark_acervo_d81v5z";
+const WATERMARK_PUBLIC_ID = "marca-dagua_lfql5d";
+
+/**
+ * Camada de marca d'água (sintaxe de overlay em três partes do Cloudinary):
+ *   l_<id>            → abre a camada com a imagem da marca
+ *   c_scale,fl_relative,w_<fração>,o_<opacidade>
+ *                     → largura relativa à foto e transparência
+ *   fl_layer_apply,g_<posição>
+ *                     → aplica a camada na posição escolhida
+ */
+function marcaDagua(larguraRelativa: number, opacidade: number, posicao: string): string {
+  return `l_${WATERMARK_PUBLIC_ID}/c_scale,fl_relative,w_${larguraRelativa},o_${opacidade}/fl_layer_apply,${posicao}`;
+}
 
 /**
  * Contextos de uso da imagem no frontend.
@@ -41,11 +44,7 @@ interface CloudinaryImageParams {
  * RESPONSABILIDADES:
  * - Garantir uso consistente de publicId e version
  * - Evitar duplicação de lógica no frontend
- * - Permitir evolução futura (watermark, proteção, signed URLs)
- *
- * OBS:
- * - Watermark temporariamente desativada por estabilidade
- * - Nenhuma decisão arquitetural foi descartada
+ * - Aplicar a marca d'água em toda imagem pública do acervo
  */
 export function cloudinaryImage({
   publicId,
@@ -82,39 +81,17 @@ export function cloudinaryImage({
    * - crop fill
    * - ajuste automático de foco
    * - dimensões fixas para layout
-   *
-   * ⚠️ Watermark desativada temporariamente
+   * - marca d'água no canto inferior direito
    */
   if (contexto === "card-atleta") {
-    return `${CLOUDINARY_BASE}/c_fill,g_auto,w_400,h_260/${v}/${cleanId}.jpg`;
+    return `${CLOUDINARY_BASE}/c_fill,g_auto,w_400,h_260/${marcaDagua(0.4, 45, "g_south_east,x_12,y_12")}/${v}/${cleanId}.jpg`;
   }
 
   /**
-   * 5. Detalhe do Item
-   *
-   * Transformações aplicadas:
-   * - limite de largura para visualização confortável
-   *
-   * ⚠️ Watermark desativada temporariamente
+   * 5. Detalhe do Item: largura limitada + marca d'água central
    */
-  return `${CLOUDINARY_BASE}/c_limit,w_1200/${v}/${cleanId}.jpg`;
-
-  /**
-   * ============================
-   * WATERMARK (RETOMAR DEPOIS)
-   * ============================
-   *
-   * Exemplos de tentativa (NÃO USAR AGORA):
-   *
-   * /l_${WATERMARK_PUBLIC_ID},o_30,g_center,w_600/fl_layer_apply
-   *
-   * Motivo da pausa:
-   * - Erros 400 no Cloudinary
-   * - Sintaxe rígida e fácil de quebrar
-   * - Não crítica para apresentação
-   */
+  return `${CLOUDINARY_BASE}/c_limit,w_1200/${marcaDagua(0.5, 40, "g_center")}/${v}/${cleanId}.jpg`;
 }
-
 /**
  * URL da capa de um item do acervo: foto marcada como destaque,
  * senão a primeira foto. Retorna null quando o item ainda não tem foto.

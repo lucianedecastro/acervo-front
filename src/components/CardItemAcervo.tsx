@@ -1,6 +1,7 @@
 import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
 import { Link } from "react-router-dom"
 import { cloudinaryImage } from "@/utils/cloudinary"
+import { protecaoAnticopia } from "@/utils/protecaoImagem"
 
 interface CardItemAcervoProps {
   item: ItemAcervoResponseDTO
@@ -46,7 +47,8 @@ export default function CardItemAcervo({ item }: CardItemAcervoProps) {
           <img
             src={fotoPublica}
             alt={item.titulo}
-            className="w-full h-full object-cover transition-opacity group-hover:opacity-90"
+            {...protecaoAnticopia}
+            className="img-protegida w-full h-full object-cover transition-opacity group-hover:opacity-90"
             loading="lazy"
             onError={(e) => {
               /**

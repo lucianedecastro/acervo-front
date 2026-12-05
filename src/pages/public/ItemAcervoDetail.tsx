@@ -5,6 +5,7 @@ import { ItemAcervoResponseDTO, TIPO_ITEM_LABEL } from "@/types/itemAcervo"
 import { modalidadeService } from "@/services/modalidadeService"
 import { ArrowLeft, ShieldCheck, Download, Info, Tag } from "lucide-react"
 import { cloudinaryImage } from "@/utils/cloudinary"
+import { protecaoAnticopia } from "@/utils/protecaoImagem"
 import SeloAutenticidade from "@/components/SeloAutenticidade"
 
 export default function ItemAcervoDetail() {
@@ -88,15 +89,16 @@ export default function ItemAcervoDetail() {
           <div className="relative border border-acl-line bg-white aspect-square overflow-hidden group">
             {/* Overlay de Proteção */}
             <div
-              className="absolute inset-0 z-30 select-none"
-              onContextMenu={(e) => e.preventDefault()}
+              className="img-protegida absolute inset-0 z-30 select-none"
+              {...protecaoAnticopia}
             />
 
             {fotoPrincipal ? (
               <img
                 src={fotoPrincipal}
                 alt={item.titulo}
-                className="w-full h-full object-contain pointer-events-none select-none z-10"
+                {...protecaoAnticopia}
+                className="img-protegida w-full h-full object-contain pointer-events-none select-none z-10"
                 onError={(e) => {
                   /**
                    * Em caso de erro:
@@ -118,7 +120,7 @@ export default function ItemAcervoDetail() {
           </div>
 
           <p className="text-xs text-acl-muted text-center leading-relaxed">
-            Este arquivo contém marcas d&apos;água digitais invisíveis<br />
+            Imagem com marca d&apos;água do Acervo. O arquivo original é entregue somente sob licenciamento.<br />
             Proteção por direitos autorais • Acervo Carmen Lydia
           </p>
         </div>
