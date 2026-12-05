@@ -197,8 +197,17 @@ export default function LayoutPublic() {
               <p className="text-sm text-acl-cream/70 leading-relaxed mb-3">
                 Desenvolvido por <span className="text-acl-cream">Luciane de Castro</span>
               </p>
-              <p className="text-sm text-acl-cream/70">
+              <p className="text-sm text-acl-cream/70 mb-3">
                 Registro no INPI: <span className="text-acl-cream">BR512025005170-0</span>
+              </p>
+              <p className="text-sm text-acl-cream/70">
+                E-mail:{" "}
+                <a
+                  href="mailto:luciane.castro@gmail.com"
+                  className="text-acl-cream underline underline-offset-2 decoration-acl-gold/60 hover:text-acl-gold break-all"
+                >
+                  luciane.castro@gmail.com
+                </a>
               </p>
             </div>
           </div>

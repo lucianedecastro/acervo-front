@@ -198,6 +198,13 @@ a {
     @apply hover:border-acl-gold-deep hover:text-acl-gold-text transition-colors duration-200;
   }
 
+  /* Imagens do acervo: sem "salvar imagem" no toque longo e sem arrastar */
+  .img-protegida {
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
   .card-editorial {
     @apply bg-white border border-acl-line rounded;
   }

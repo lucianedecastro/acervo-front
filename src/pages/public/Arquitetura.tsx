@@ -8,7 +8,7 @@ import { ReactNode } from "react"
 
 const NUMEROS = [
   { valor: "118", rotulo: "rotas na API REST documentada" },
-  { valor: "4", rotulo: "perfis de acesso com permissões próprias" },
+  { valor: "3", rotulo: "perfis de acesso com permissões próprias" },
   { valor: "12", rotulo: "coleções no banco de dados" },
   { valor: "6", rotulo: "integrações com serviços e bibliotecas externas" },
 ]
@@ -21,10 +21,6 @@ const PERFIS = [
   {
     nome: "Atleta",
     texto: "Perfil próprio, “Meu acervo” para enviar fotos e documentos, contrato, autorizações de imagem e extrato.",
-  },
-  {
-    nome: "Fotógrafa",
-    texto: "Cadastro e perfil próprios, para que a autoria das imagens seja reconhecida.",
   },
   {
     nome: "Curadoria",
@@ -89,6 +85,33 @@ const FLUXO = [
   { passo: "Contrato", texto: "Só para itens oferecidos para licenciamento: contrato assinado digitalmente e conferido." },
   { passo: "Publicação", texto: "O item entra no acervo público, com marca d’água nas imagens." },
   { passo: "Selo", texto: "O hash do arquivo é registrado em blockchain, com link público para verificação." },
+]
+
+const PROTECAO = [
+  {
+    tecnica: "Marca d’água digital",
+    termo: "watermarking",
+    texto:
+      "Toda imagem do acervo exibida no site recebe a marca do Acervo, aplicada pelo Cloudinary no momento da entrega. A cópia carrega a origem.",
+  },
+  {
+    tecnica: "Proteção anticópia",
+    termo: "bloqueio de menu de contexto e de arraste",
+    texto:
+      "O clique com o botão direito, o arrastar da imagem e o “salvar imagem” do toque longo no celular ficam desativados nas fotos do acervo.",
+  },
+  {
+    tecnica: "Selo de integridade em blockchain",
+    termo: "prova de existência por hash SHA-256",
+    texto:
+      "A impressão digital do arquivo é registrada na rede Polygon. Qualquer alteração na imagem muda o hash, e o selo público permite conferir a autenticidade.",
+  },
+  {
+    tecnica: "Licença com assinatura digital",
+    termo: "ICP-Brasil / gov.br",
+    texto:
+      "O arquivo original só é entregue depois do licenciamento, com contrato assinado digitalmente e autorização de todas as pessoas retratadas.",
+  },
 ]
 
 const SEGURANCA = [
@@ -226,8 +249,8 @@ export default function Arquitetura() {
       {/* ================= PERFIS ================= */}
       <section className="mb-0 py-20 px-6">
         <div className="max-w-5xl mx-auto">
-          <Titulo eyebrow="Quem usa" titulo="Quatro perfis de acesso" />
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <Titulo eyebrow="Quem usa" titulo="Três perfis de acesso" />
+          <div className="grid md:grid-cols-3 gap-5">
             {PERFIS.map((p, i) => (
               <div key={p.nome} className="card-editorial p-6">
                 <p className="font-serif text-acl-gold-text text-sm mb-3">0{i + 1}</p>
@@ -298,16 +321,52 @@ export default function Arquitetura() {
         </div>
       </section>
 
+      {/* ================= PROTEÇÃO DO CONTEÚDO LICENCIÁVEL ================= */}
+      <section className="mb-0 py-20 px-6 bg-acl-ink" aria-labelledby="titulo-protecao">
+        <div className="max-w-5xl mx-auto">
+          <header className="mb-12 max-w-3xl">
+            <p className="eyebrow text-acl-gold mb-3">Licenciamento seguro</p>
+            <h2 id="titulo-protecao" className="!text-acl-cream">
+              Conteúdo licenciável protegido em quatro camadas
+            </h2>
+            <div className="w-12 h-px mt-5 mb-6 bg-acl-gold" />
+            <p className="text-acl-cream/75 leading-relaxed">
+              Tudo o que é disponibilizado para licenciamento passa por proteções que se somam: uma identifica a
+              origem, outra dificulta a cópia, outra prova a autenticidade e a última garante que o original só
+              circula com autorização e remuneração da atleta.
+            </p>
+          </header>
+
+          <ol className="grid sm:grid-cols-2 gap-px bg-white/10 border border-white/10">
+            {PROTECAO.map((p, i) => (
+              <li key={p.tecnica} className="bg-acl-ink p-7 md:p-8">
+                <p className="font-serif text-acl-gold text-3xl leading-none">0{i + 1}</p>
+                <h3 className="!text-acl-cream !text-xl font-serif mt-5">{p.tecnica}</h3>
+                <p className="eyebrow text-acl-gold/80 mt-2 !normal-case !tracking-normal italic font-serif !text-sm">
+                  {p.termo}
+                </p>
+                <p className="text-acl-cream/75 text-[0.95rem] leading-relaxed mt-4">{p.texto}</p>
+              </li>
+            ))}
+          </ol>
+
+          <p className="text-xs text-acl-cream/55 mt-6 max-w-3xl leading-relaxed">
+            Nenhuma proteção na web impede uma captura de tela. Por isso as camadas trabalham juntas: a marca
+            d’água identifica de onde a imagem veio, e o selo em blockchain comprova qual é o arquivo autêntico.
+          </p>
+        </div>
+      </section>
+
       {/* ================= SEGURANÇA E GOVERNANÇA ================= */}
-      <section className="mb-0 py-20 px-6 bg-acl-ink">
+      <section className="mb-0 py-20 px-6 bg-white border-b border-acl-line">
         <div className="max-w-5xl mx-auto grid lg:grid-cols-[1fr_1.2fr] gap-14">
           <div>
-            <Titulo eyebrow="Confiança" titulo="Segurança e governança" escuro />
-            <p className="text-acl-cream/75 leading-relaxed mb-5">
+            <Titulo eyebrow="Confiança" titulo="Segurança e governança" />
+            <p className="text-acl-ink-soft leading-relaxed mb-5">
               O sistema adota práticas de segurança alinhadas a ambientes de produção, com separação clara de
               responsabilidades, proteção de dados sensíveis e controle rigoroso de acesso.
             </p>
-            <p className="text-acl-cream/75 leading-relaxed">
+            <p className="text-acl-ink-soft leading-relaxed">
               A governança respeita a titularidade das atletas sobre seus acervos pessoais: decisões sobre
               publicação, licenciamento e uso dos materiais são sempre orientadas pela autonomia das detentoras
               dos direitos.
@@ -315,9 +374,9 @@ export default function Arquitetura() {
           </div>
           <ul className="space-y-4 lg:pt-16">
             {SEGURANCA.map((s) => (
-              <li key={s} className="flex gap-4 border-b border-white/10 pb-4 last:border-0">
-                <span aria-hidden="true" className="mt-2 w-1.5 h-1.5 rounded-full bg-acl-gold flex-shrink-0" />
-                <span className="text-acl-cream/85 text-[0.95rem] leading-relaxed">{s}</span>
+              <li key={s} className="flex gap-4 border-b border-acl-line pb-4 last:border-0">
+                <span aria-hidden="true" className="mt-2 w-1.5 h-1.5 rounded-full bg-acl-gold-deep flex-shrink-0" />
+                <span className="text-acl-ink-soft text-[0.95rem] leading-relaxed">{s}</span>
               </li>
             ))}
           </ul>
