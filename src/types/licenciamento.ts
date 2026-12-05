@@ -81,3 +81,72 @@ export interface ExtratoLicenciamentoDTO {
   saldoTotal: number
   transacoes: TransacaoLicenciamentoDTO[]
 }
+
+/* =====================================================
+   PEDIDO DE LICENCIAMENTO PELO SITE
+   ===================================================== */
+
+export type TipoUsoPedido = "EDITORIAL" | "EDUCATIVO" | "PESQUISA" | "INSTITUCIONAL" | "COMERCIAL"
+
+export const TIPO_USO_LABEL: Record<TipoUsoPedido, string> = {
+  EDITORIAL: "Editorial (jornal, revista, livro, site de notícias)",
+  EDUCATIVO: "Educativo (aula, material didático)",
+  PESQUISA: "Pesquisa acadêmica",
+  INSTITUCIONAL: "Institucional (exposição, evento, órgão público)",
+  COMERCIAL: "Comercial (publicidade, produto, marca)",
+}
+
+/** POST /licenciamento/pedidos (público). `site` é o campo-isca contra robôs. */
+export interface PedidoLicenciamentoDTO {
+  itemAcervoId: string
+  nome: string
+  documento: string
+  email: string
+  telefone?: string
+  tipoUso: TipoUsoPedido
+  descricaoUso: string
+  aceiteTermos: boolean
+  site?: string
+}
+
+export type StatusPedido = "SOLICITADO" | "AGUARDANDO_PAGAMENTO" | "APROVADO" | "NEGADO" | "CANCELADO"
+
+export interface PedidoLicenciamentoAdmin {
+  id: string
+  status: StatusPedido | string
+  origem: string
+  itemAcervoId: string | null
+  itemTitulo: string | null
+  atletaId: string | null
+  atletaNome: string | null
+  nomeLicenciado: string | null
+  documentoLicenciado: string | null
+  emailLicenciado: string | null
+  telefoneLicenciado: string | null
+  tipoUso: string | null
+  descricaoUso: string | null
+  valor: number | null
+  prazoMeses: number | null
+  motivoNegativa: string | null
+  transacaoId: string | null
+  statusFinanceiro: string | null
+  linkPagamento: string | null
+  erroGateway: string | null
+  pagamentoConfirmadoEm: string | null
+  linkDownloadEnviadoEm: string | null
+  downloadExpiraEm: string | null
+  downloadsRealizados: number | null
+  blockchainTxId: string | null
+  criadoEm: string | null
+}
+
+/** GET /licenciamento/download/{token} (público, link do e-mail). */
+export interface DownloadLicenca {
+  itemTitulo: string
+  nomeLicenciado: string
+  tipoUso: string
+  validoAte: string | null
+  downloadExpiraEm: string
+  blockchainTxId: string | null
+  arquivos: { nome: string; url: string }[]
+}

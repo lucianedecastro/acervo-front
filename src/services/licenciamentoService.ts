@@ -13,6 +13,9 @@ import {
   ProntidaoPagamentos,
   ContaRecebimento,
   SubcontaPagamentoDTO,
+  PedidoLicenciamentoDTO,
+  PedidoLicenciamentoAdmin,
+  DownloadLicenca,
 } from "@/types/licenciamento"
 
 export const licenciamentoService = {
@@ -127,5 +130,39 @@ export const licenciamentoService = {
   /** Cria subconta no Asaas (exige conta principal com CNPJ). */
   async criarSubconta(atletaId: string, dados: SubcontaPagamentoDTO): Promise<ContaRecebimento> {
     return (await api.post<ContaRecebimento>(`/atletas/${atletaId}/gateway/subconta`, dados)).data
+  },
+
+  /* ======================
+     PEDIDOS PELO SITE
+     ====================== */
+
+  /** Público: visitante pede o original; a curadoria analisa. */
+  async enviarPedido(dados: PedidoLicenciamentoDTO): Promise<{ mensagem: string }> {
+    // Timeout maior: a API pode estar "acordando" no plano gratuito.
+    return (await api.post<{ mensagem: string }>("/licenciamento/pedidos", dados, { timeout: 90000 })).data
+  },
+
+  /** Público: link do e-mail enviado depois do pagamento. */
+  async obterDownload(token: string): Promise<DownloadLicenca> {
+    return (await api.get<DownloadLicenca>(`/licenciamento/download/${encodeURIComponent(token)}`, { timeout: 90000 })).data
+  },
+
+  async listarPedidos(): Promise<PedidoLicenciamentoAdmin[]> {
+    return (await api.get<PedidoLicenciamentoAdmin[]>("/licenciamento/admin/pedidos")).data
+  },
+
+  /** Gera a cobrança no Asaas e envia o link de pagamento a quem pediu. */
+  async aprovarPedido(id: string, valor: number, prazoMeses?: number): Promise<PedidoLicenciamentoAdmin> {
+    return (await api.post<PedidoLicenciamentoAdmin>(`/licenciamento/admin/pedidos/${id}/aprovar`,
+      { valor, prazoMeses: prazoMeses || null }, { timeout: 60000 })).data
+  },
+
+  async negarPedido(id: string, motivo: string): Promise<PedidoLicenciamentoAdmin> {
+    return (await api.post<PedidoLicenciamentoAdmin>(`/licenciamento/admin/pedidos/${id}/negar`, { motivo })).data
+  },
+
+  /** Gera um link novo de download (o anterior deixa de valer). */
+  async reenviarDownload(id: string): Promise<PedidoLicenciamentoAdmin> {
+    return (await api.post<PedidoLicenciamentoAdmin>(`/licenciamento/admin/pedidos/${id}/reenviar-download`)).data
   },
 }

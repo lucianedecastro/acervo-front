@@ -8,5 +8,6 @@ Disallow: /esqueci-senha
 Disallow: /redefinir-senha
 Disallow: /atleta/registro
 Disallow: /fotografa/registro
+Disallow: /licenca/
 
 Sitemap: https://www.acervodaatletabrasileira.com.br/sitemap.xml
