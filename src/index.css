@@ -509,3 +509,43 @@ html.a11y-contraste .bg-acl-gold\/15 {
 #rodape {
   padding-bottom: 5rem;
 }
+
+/* =========================
+   MAPA DAS ATLETAS (Leaflet)
+   ========================= */
+.mapa-acervo .leaflet-container {
+  font-family: inherit;
+}
+.mapa-acervo .leaflet-bar a {
+  background: rgb(var(--acl-cream));
+  color: rgb(var(--acl-ink));
+  border-color: rgb(var(--acl-line));
+}
+.mapa-acervo .leaflet-bar a:hover {
+  background: #fff;
+  color: rgb(var(--acl-gold-text));
+}
+.mapa-acervo .leaflet-bar {
+  border: 1px solid rgb(var(--acl-line));
+  box-shadow: none;
+  border-radius: 2px;
+}
+.mapa-acervo .leaflet-popup-content-wrapper,
+.mapa-acervo .leaflet-popup-tip {
+  background: #FFFDF8;
+  border: 1px solid rgb(var(--acl-line));
+  box-shadow: 0 4px 14px rgb(var(--acl-ink) / 0.12);
+  border-radius: 2px;
+  color: rgb(var(--acl-ink));
+}
+.mapa-acervo .leaflet-tooltip {
+  background: rgb(var(--acl-ink));
+  color: rgb(var(--acl-cream));
+  border: none;
+  border-radius: 2px;
+  font-size: 12px;
+  box-shadow: none;
+}
+.mapa-acervo .leaflet-tooltip-top:before {
+  border-top-color: rgb(var(--acl-ink));
+}

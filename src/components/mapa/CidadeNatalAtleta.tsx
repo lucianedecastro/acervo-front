@@ -41,6 +41,7 @@ export default function CidadeNatalAtleta({ local, nome }: { local: LocalAtleta;
             <MapaPontos
               altura="280px"
               zoomUnico={6}
+              destaqueUf={local.uf}
               rotuloAcessivel={`Mapa com a cidade natal de ${nome}: ${rotulo}`}
               pontos={[{
                 chave: rotulo,
