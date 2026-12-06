@@ -44,19 +44,15 @@ export default function SeletorCidadeNatal({ value, onChange, idPrefixo = "natal
     if (value) onChange(null)
   }
 
-  function escolherCidade(codigo: string) {
-    if (!codigo) return onChange(null)
-    const m = cidades.find((c) => String(c[0]) === codigo)
+  // A chave é o nome: no DF, as regiões administrativas dividem o código IBGE de Brasília.
+  function escolherCidade(nome: string) {
+    if (!nome) return onChange(null)
+    const m = cidades.find((c) => c[1] === nome)
     if (m) onChange(paraLocal(uf, m))
   }
 
-  // Registros antigos ou importados podem ter cidade sem código IBGE: casa pelo nome.
-  const codigoAtual = value
-    ? String(
-        value.codigoIbge ??
-          cidades.find((c) => c[1].localeCompare(value.cidade, "pt-BR", { sensitivity: "base" }) === 0)?.[0] ??
-          ""
-      )
+  const cidadeAtual = value
+    ? cidades.find((c) => c[1].localeCompare(value.cidade, "pt-BR", { sensitivity: "base" }) === 0)?.[1] ?? ""
     : ""
 
   if (erro) {
@@ -84,14 +80,14 @@ export default function SeletorCidadeNatal({ value, onChange, idPrefixo = "natal
         <label htmlFor={`${idPrefixo}-cidade`} className="block text-xs text-acl-muted mb-1.5">Cidade</label>
         <select
           id={`${idPrefixo}-cidade`}
-          value={codigoAtual}
+          value={cidadeAtual}
           onChange={(e) => escolherCidade(e.target.value)}
           disabled={!uf || cidades.length === 0}
           className={campo}
         >
           <option value="">{uf ? "Selecione a cidade" : "Escolha o estado primeiro"}</option>
           {cidades.map((c) => (
-            <option key={c[0]} value={String(c[0])}>{c[1]}</option>
+            <option key={c[1]} value={c[1]}>{c[1]}</option>
           ))}
         </select>
       </div>
