@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react"
+import { Link, useSearchParams } from "react-router-dom"
 import { autorizacaoImagemService } from "@/services/autorizacaoImagemService"
 import { atletaService } from "@/services/atletaService"
 import { AutorizacaoImagemItem } from "@/types/autorizacaoImagem"
 import CartaoAutorizacaoImagem, { OpcaoAtletaSimples } from "@/components/CartaoAutorizacaoImagem"
 import { mensagemDeErro } from "@/utils/erroApi"
 import { URL_MODELO_ANUENCIA } from "@/utils/autorizacaoImagem"
-import { Download, Search } from "lucide-react"
+import { Download, Search, X } from "lucide-react"
 
 type Filtro = "CONFERIR" | "BLOQUEADOS" | "LIBERADOS" | "TODOS"
 
@@ -25,6 +26,9 @@ export default function AdminAutorizacoesImagem() {
   const [erro, setErro] = useState<string | null>(null)
   const [filtro, setFiltro] = useState<Filtro>("TODOS")
   const [busca, setBusca] = useState("")
+  // ?item=<id>: vem do botão "Quem aparece na imagem" em Admin > Acervo
+  const [params, setParams] = useSearchParams()
+  const itemFoco = params.get("item")
 
   useEffect(() => {
     Promise.all([
@@ -34,10 +38,11 @@ export default function AdminAutorizacoesImagem() {
       .then(([lista, todas]) => {
         setItens(lista)
         setAtletas(todas.map(a => ({ id: a.id, nome: a.nome })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")))
-        if (lista.some(i => i.aguardandoValidacao > 0)) setFiltro("CONFERIR")
+        if (!itemFoco && lista.some(i => i.aguardandoValidacao > 0)) setFiltro("CONFERIR")
       })
       .catch(err => setErro(mensagemDeErro(err, "Não foi possível carregar as autorizações.")))
       .finally(() => setCarregando(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const nomes = useMemo(() => Object.fromEntries(atletas.map(a => [a.id, a.nome])), [atletas])
@@ -48,7 +53,9 @@ export default function AdminAutorizacoesImagem() {
     TODOS: itens.length,
   }
 
-  const visiveis = itens.filter(i =>
+  const itemFocado = itemFoco ? itens.find(i => i.itemId === itemFoco) : undefined
+
+  const visiveis = itemFoco ? itens.filter(i => i.itemId === itemFoco) : itens.filter(i =>
     (filtro === "TODOS"
       || (filtro === "CONFERIR" && i.aguardandoValidacao > 0)
       || (filtro === "BLOQUEADOS" && !i.usoComercialLiberado)
@@ -71,6 +78,23 @@ export default function AdminAutorizacoesImagem() {
         </a>
       </div>
 
+      {itemFoco ? (
+        <div className="card-editorial p-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-acl-ink-soft">
+            Mostrando só o item <strong className="text-acl-ink">{itemFocado?.titulo ?? "escolhido"}</strong>
+          </p>
+          <div className="flex gap-2">
+            <Link to={`/admin/acervo/editar/${itemFoco}`}
+              className="px-3 py-1.5 text-xs rounded-sm border border-acl-line text-acl-ink-soft hover:border-acl-gold-deep">
+              Abrir o item
+            </Link>
+            <button type="button" onClick={() => setParams({})}
+              className="px-3 py-1.5 text-xs rounded-sm border border-acl-line text-acl-ink-soft hover:border-acl-gold-deep inline-flex items-center gap-1">
+              <X size={12} aria-hidden="true" /> Ver todos
+            </button>
+          </div>
+        </div>
+      ) : (
       <div className="card-editorial p-4 flex flex-col lg:flex-row gap-3 lg:items-center">
         <div className="flex flex-wrap gap-2">
           {FILTROS.map(f => (
@@ -88,19 +112,27 @@ export default function AdminAutorizacoesImagem() {
             className="w-full pl-9 pr-3 py-2 border border-acl-line rounded-sm text-sm focus:outline-none focus:border-acl-gold-deep" />
         </div>
       </div>
+      )}
 
       {carregando ? (
         <p className="text-sm text-acl-muted" role="status">Carregando...</p>
       ) : erro ? (
         <p role="alert" className="text-sm text-acl-wine">{erro}</p>
       ) : visiveis.length === 0 ? (
-        <p className="card-editorial p-8 text-center text-sm text-acl-muted">Nenhum item neste filtro.</p>
+        <p className="card-editorial p-8 text-center text-sm text-acl-muted">
+          {itemFoco
+            ? "Este item ainda não está oferecido para licenciamento, então não precisa de autorizações."
+            : "Nenhum item neste filtro."}
+        </p>
       ) : (
         <div className="space-y-4">
           {visiveis.map(item => (
             <div key={item.itemId} className="space-y-1">
-              <p className="text-xs text-acl-muted">
-                Titular: {item.atletasIds.length ? item.atletasIds.map(id => nomes[id] ?? id).join(", ") : "—"}
+              <p className="text-xs text-acl-muted flex flex-wrap gap-x-3">
+                <span>Titular: {item.atletasIds.length ? item.atletasIds.map(id => nomes[id] ?? id).join(", ") : "—"}</span>
+                {!itemFoco && (
+                  <Link to={`/admin/acervo/editar/${item.itemId}`} className="text-acl-gold-text hover:underline">Abrir o item</Link>
+                )}
               </p>
               <CartaoAutorizacaoImagem item={item} atletas={atletas} modo="admin" onAtualizado={atualizar} />
             </div>

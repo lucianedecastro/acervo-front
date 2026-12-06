@@ -5,7 +5,7 @@ import { atletaService } from "@/services/atletaService"
 import { ItemAcervoResponseDTO, STATUS_ITEM_LABEL, StatusItem, TIPO_ITEM_LABEL } from "@/types/itemAcervo"
 import { capaDoItem } from "@/utils/cloudinary"
 import { mensagemDeErro } from "@/utils/erroApi"
-import { Archive, CheckCircle, ImageOff, PenLine, Plus, Search, Upload } from "lucide-react"
+import { Archive, CheckCircle, ImageOff, PenLine, Plus, Search, Upload, Users } from "lucide-react"
 
 type Filtro = "TODOS" | StatusItem
 
@@ -176,6 +176,13 @@ export default function AdminAcervo() {
                       <button onClick={() => publicar(item)}
                         className="flex-1 px-3 py-2 bg-acl-gold text-acl-ink rounded-sm text-xs flex items-center gap-1.5 justify-center hover:bg-acl-gold-deep transition-colors">
                         <CheckCircle size={13} aria-hidden="true" /> Publicar
+                      </button>
+                    )}
+                    {(item.disponivelParaLicenciamento || item.status === "DISPONIVEL_LICENCIAMENTO") && (
+                      <button onClick={() => navigate(`/admin/autorizacoes-imagem?item=${item.id}`)}
+                        className="px-3 py-2 border border-acl-line rounded-sm hover:border-acl-gold-deep transition-colors"
+                        title="Quem aparece na imagem" aria-label={`Autorizações de imagem de ${item.titulo}`}>
+                        <Users size={14} className="text-acl-ink-soft" aria-hidden="true" />
                       </button>
                     )}
                     <button onClick={() => navigate(`/admin/acervo/imagens/${item.id}`)}
