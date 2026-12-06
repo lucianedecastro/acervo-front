@@ -22,6 +22,9 @@ function acoes(base: string) {
     async listar(): Promise<AutorizacaoImagemItem[]> {
       return (await api.get<AutorizacaoImagemItem[]>(base)).data
     },
+    async buscar(itemId: string): Promise<AutorizacaoImagemItem> {
+      return (await api.get<AutorizacaoImagemItem>(`${base}/itens/${itemId}`)).data
+    },
     async declarar(itemId: string, dto: DeclaracaoPresencaDTO): Promise<AutorizacaoImagemItem> {
       return (await api.put<AutorizacaoImagemItem>(`${base}/itens/${itemId}`, dto)).data
     },

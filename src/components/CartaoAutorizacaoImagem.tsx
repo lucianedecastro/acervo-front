@@ -13,17 +13,18 @@ import { mensagemDeErro } from "@/utils/erroApi"
 import { ROTULO_TIPO_ASSINATURA, URL_VALIDADOR_ITI, dataHora } from "@/utils/contrato"
 import {
   CLASSE_AUTORIZACAO,
+  NIVEIS_USO,
   ROTULO_AUTORIZACAO,
-  ROTULO_PRESENCA,
-  ROTULO_PRESENCA_ADMIN,
+  ROTULO_NIVEL,
+  resumoPresenca,
 } from "@/utils/autorizacaoImagem"
-import { CheckCircle, AlertTriangle, Plus, Trash2, Upload, ExternalLink, UserCheck, ChevronDown, ChevronUp } from "lucide-react"
+import { UsoAutorizadoImagem } from "@/types/autorizacaoImagem"
+import { CheckCircle, AlertTriangle, Plus, Trash2, Upload, ExternalLink, UserCheck, ChevronDown, ChevronUp, Landmark } from "lucide-react"
 
 export interface OpcaoAtletaSimples { id: string; nome: string }
 
 type Modo = "atleta" | "admin"
 
-const ORDEM_PRESENCA: PresencaImagem[] = ["SO_TITULAR", "OUTRAS_IDENTIFICADAS", "COLETIVA", "NAO_IDENTIFICADAS"]
 const campo = "w-full px-3 py-2 border border-acl-line rounded-sm text-sm bg-white focus:outline-none focus:border-acl-gold-deep"
 
 /** Abre o PDF numa aba nova; a aba é aberta antes do await para o navegador não bloquear. */
@@ -43,7 +44,7 @@ async function abrirArquivo(buscarLink: () => Promise<string>, onErro: (msg: str
    EDITOR: QUEM APARECE NA IMAGEM
    ===================================================== */
 
-function EditorPresenca({ item, atletas, modo, titularId, onSalvar, onCancelar }: {
+export function EditorPresenca({ item, atletas, modo, titularId, onSalvar, onCancelar }: {
   item: AutorizacaoImagemItem
   atletas: OpcaoAtletaSimples[]
   modo: Modo
@@ -56,42 +57,58 @@ function EditorPresenca({ item, atletas, modo, titularId, onSalvar, onCancelar }
     ? item.pessoas.map(p => ({ id: p.id, nome: p.nome, atletaId: p.atletaId, identificada: p.identificada }))
     : (titularId ? item.atletasIds.filter(id => id !== titularId) : item.atletasIds.slice(1)).map(id => ({ atletaId: id, nome: atletas.find(a => a.id === id)?.nome ?? "", identificada: true }))
 
-  const [presenca, setPresenca] = useState<PresencaImagem | "">(item.presencaImagem ?? "")
-  const [pessoas, setPessoas] = useState<PessoaDeclarada[]>(sugeridas)
+  const [haOutras, setHaOutras] = useState<boolean | null>(
+    item.presencaImagem === null ? null : item.presencaImagem !== "SO_TITULAR")
+  const [pessoas, setPessoas] = useState<PessoaDeclarada[]>(
+    sugeridas.length > 0 ? sugeridas : [{ nome: "", atletaId: null, identificada: true }])
   const [salvando, setSalvando] = useState(false)
-  const rotulos = modo === "atleta" ? ROTULO_PRESENCA : ROTULO_PRESENCA_ADMIN
-  const listaVisivel = presenca !== "" && presenca !== "SO_TITULAR"
+  const [aviso, setAviso] = useState<string | null>(null)
 
   const mudar = (i: number, parte: Partial<PessoaDeclarada>) =>
     setPessoas(lista => lista.map((p, j) => (j === i ? { ...p, ...parte } : p)))
 
   async function salvar() {
-    if (!presenca) return
-    setSalvando(true)
-    try {
-      await onSalvar(presenca, listaVisivel ? pessoas : [])
-    } finally {
-      setSalvando(false)
+    if (haOutras === null) return
+    setAviso(null)
+    if (!haOutras) {
+      setSalvando(true)
+      try { await onSalvar("SO_TITULAR", []) } finally { setSalvando(false) }
+      return
     }
+    const lista = pessoas.filter(p => !p.identificada || (p.nome ?? "").trim() || p.atletaId)
+    if (lista.length === 0) {
+      setAviso("Adicione pelo menos uma pessoa. Se ninguém sabe quem é, marque \"Não identificada\".")
+      return
+    }
+    const presenca: PresencaImagem = lista.some(p => !p.identificada) ? "NAO_IDENTIFICADAS" : "OUTRAS_IDENTIFICADAS"
+    setSalvando(true)
+    try { await onSalvar(presenca, lista) } finally { setSalvando(false) }
   }
+
+  const opcao = (valor: boolean, rotulo: string) => (
+    <label className={`flex items-center gap-2 text-sm px-3 py-2 border rounded-sm cursor-pointer ${haOutras === valor
+      ? "border-acl-gold-deep bg-acl-gold/10 text-acl-ink" : "border-acl-line text-acl-ink-soft"}`}>
+      <input type="checkbox" checked={haOutras === valor} onChange={() => setHaOutras(haOutras === valor ? null : valor)} />
+      {rotulo}
+    </label>
+  )
 
   return (
     <div className="space-y-4">
       <fieldset className="space-y-2">
-        <legend className="text-sm text-acl-ink mb-1">Quem aparece nesta imagem?</legend>
-        {ORDEM_PRESENCA.map(op => (
-          <label key={op} className="flex items-center gap-2 text-sm text-acl-ink-soft">
-            <input type="radio" name={`presenca-${item.itemId}`} checked={presenca === op} onChange={() => setPresenca(op)} />
-            {rotulos[op]}
-          </label>
-        ))}
+        <legend className="text-sm text-acl-ink mb-1">Há outras pessoas nesta imagem além {modo === "atleta" ? "de mim" : "da titular"}?</legend>
+        <div className="flex flex-col sm:flex-row gap-2">
+          {opcao(false, "Não há outras pessoas")}
+          {opcao(true, "Há outras pessoas")}
+        </div>
       </fieldset>
 
-      {listaVisivel && (
+      {haOutras && (
         <div className="space-y-3">
           <p className="text-xs text-acl-muted">
-            Liste cada pessoa. Se ela também tem cadastro aqui no Acervo, escolha o nome dela na lista.
-            Se ninguém sabe quem é, marque "não identificada": tudo bem, o item continua no memorial e pode ser licenciado para uso editorial.
+            Liste cada pessoa. Se ela tem cadastro no Acervo, escolha o nome na lista. Se ninguém sabe quem é,
+            marque "Não identificada". Em foto de equipe, liste quem dá para reconhecer e acrescente uma
+            "não identificada" para as demais.
           </p>
           {pessoas.map((p, i) => (
             <div key={p.id ?? `nova-${i}`} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto_auto] gap-2 items-center">
@@ -113,7 +130,7 @@ function EditorPresenca({ item, atletas, modo, titularId, onSalvar, onCancelar }
                 }}
                 aria-label={`Atleta cadastrada ${i + 1}`}
               >
-                <option value="">Sem cadastro na plataforma</option>
+                <option value="">Sem cadastro no Acervo</option>
                 {atletas.map(a => <option key={a.id} value={a.id}>{a.nome}</option>)}
               </select>
               <label className="flex items-center gap-1.5 text-xs text-acl-ink-soft whitespace-nowrap">
@@ -134,8 +151,10 @@ function EditorPresenca({ item, atletas, modo, titularId, onSalvar, onCancelar }
         </div>
       )}
 
+      {aviso && <p role="alert" className="text-sm text-acl-wine">{aviso}</p>}
+
       <div className="flex gap-2">
-        <button type="button" onClick={salvar} disabled={!presenca || salvando} className="btn-primary disabled:opacity-50">
+        <button type="button" onClick={salvar} disabled={haOutras === null || salvando} className="btn-primary disabled:opacity-50">
           {salvando ? "Salvando..." : "Salvar"}
         </button>
         {onCancelar && (
@@ -158,6 +177,8 @@ function DecisaoCuradoria({ pessoa, onDecidir }: {
   const [tipo, setTipo] = useState<TipoAssinaturaContrato | "">(pessoa.tipoAssinatura ?? sugestao)
   const [assinadoPor, setAssinadoPor] = useState(pessoa.assinadoPor ?? pessoa.nome)
   const [motivo, setMotivo] = useState("")
+  const [nivel, setNivel] = useState<UsoAutorizadoImagem | "">(pessoa.nivelAutorizado ?? "")
+  const [rateio, setRateio] = useState(pessoa.aceitaRateio)
   const [enviando, setEnviando] = useState(false)
 
   const decidir = async (dto: DecisaoAutorizacaoDTO) => {
@@ -194,9 +215,25 @@ function DecisaoCuradoria({ pessoa, onDecidir }: {
         </select>
         <input className={campo} value={assinadoPor} onChange={e => setAssinadoPor(e.target.value)} placeholder="Quem assinou" aria-label="Quem assinou" />
       </div>
+      <fieldset className="space-y-1.5">
+        <legend className="text-xs text-acl-ink mb-1">Até onde a pessoa autorizou, conforme o termo?</legend>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          {NIVEIS_USO.map(n => (
+            <label key={n.valor} className={`flex items-start gap-2 text-xs px-3 py-2 border rounded-sm cursor-pointer ${nivel === n.valor
+              ? "border-acl-gold-deep bg-acl-gold/10" : "border-acl-line"}`}>
+              <input type="radio" name={`nivel-${pessoa.id}`} checked={nivel === n.valor} onChange={() => setNivel(n.valor)} className="mt-0.5" />
+              <span><span className="block text-acl-ink">{n.rotulo}</span><span className="text-acl-muted">{n.detalhe}</span></span>
+            </label>
+          ))}
+        </div>
+        <label className="flex items-center gap-2 text-xs text-acl-ink-soft pt-1">
+          <input type="checkbox" checked={rateio} onChange={e => setRateio(e.target.checked)} />
+          Quer entrar no rateio das licenças pagas deste item
+        </label>
+      </fieldset>
       <div className="flex flex-col sm:flex-row gap-2">
-        <button type="button" disabled={enviando || !tipo}
-          onClick={() => decidir({ decisao: "AUTORIZADA", tipoAssinatura: tipo || undefined, assinadoPor })}
+        <button type="button" disabled={enviando || !tipo || !nivel}
+          onClick={() => decidir({ decisao: "AUTORIZADA", tipoAssinatura: tipo || undefined, assinadoPor, nivel: nivel || undefined, aceitaRateio: rateio })}
           className="btn-primary whitespace-nowrap disabled:opacity-50">
           Autorização conferida
         </button>
@@ -262,6 +299,11 @@ function LinhaPessoa({ item, pessoa, modo, acoes, onAtualizado, onErro }: {
                 : "Sem cadastro na plataforma"}
             {pessoa.termoEnviadoEm && <> · termo enviado em {dataHora(pessoa.termoEnviadoEm)}</>}
           </p>
+          {pessoa.status === "AUTORIZADA" && pessoa.nivelAutorizado && (
+            <p className="text-xs text-green-700 mt-0.5">
+              Autorizou {ROTULO_NIVEL[pessoa.nivelAutorizado]}{pessoa.aceitaRateio ? " · quer entrar no rateio" : ""}
+            </p>
+          )}
           {pessoa.motivo && (pessoa.status === "RECUSADA" || pessoa.status === "REVOGADA") && (
             <p className="text-xs text-acl-wine mt-0.5">{pessoa.motivo}</p>
           )}
@@ -318,7 +360,6 @@ export default function CartaoAutorizacaoImagem({ item, atletas, modo, titularId
   const acoes: AcoesAutorizacao = modo === "admin" ? autorizacaoImagemService.admin : autorizacaoImagemService.atleta
   const [editando, setEditando] = useState(item.presencaImagem === null)
   const [erro, setErro] = useState<string | null>(null)
-  const rotulos = modo === "atleta" ? ROTULO_PRESENCA : ROTULO_PRESENCA_ADMIN
 
   async function salvar(presencaImagem: PresencaImagem, pessoas: PessoaDeclarada[]) {
     setErro(null)
@@ -338,7 +379,12 @@ export default function CartaoAutorizacaoImagem({ item, atletas, modo, titularId
           : <div className="w-16 h-16 rounded-sm bg-acl-cream border border-acl-line shrink-0" aria-hidden="true" />}
         <div className="flex-1 min-w-0 space-y-1">
           <h2 className="font-serif text-lg text-acl-ink">{item.titulo}</h2>
-          {item.usoComercialLiberado ? (
+          {!item.licenciavel ? (
+            <p className="text-xs text-acl-muted flex items-center gap-1.5">
+              <Landmark size={13} aria-hidden="true" /> Memória e pesquisa: continua público no Acervo de qualquer jeito.
+              As autorizações registram o direito de cada pessoa.
+            </p>
+          ) : item.usoComercialLiberado ? (
             <p className="text-xs text-green-700 flex items-center gap-1.5">
               <CheckCircle size={13} aria-hidden="true" /> Pode ser licenciado para todos os usos, inclusive comercial
             </p>
@@ -358,7 +404,7 @@ export default function CartaoAutorizacaoImagem({ item, atletas, modo, titularId
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-acl-ink-soft">
-              Quem aparece: <strong className="text-acl-ink">{item.presencaImagem ? rotulos[item.presencaImagem] : "—"}</strong>
+              Outras pessoas na imagem: <strong className="text-acl-ink">{resumoPresenca(item, modo === "atleta" ? "eu" : "a titular")}</strong>
             </p>
             <button type="button" onClick={() => setEditando(true)} className="text-xs text-acl-gold-text hover:underline">
               Editar

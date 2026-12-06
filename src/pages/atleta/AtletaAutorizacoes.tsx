@@ -41,9 +41,10 @@ export default function AtletaAutorizacoes() {
           <Users size={22} className="text-acl-gold-deep" aria-hidden="true" /> Outras pessoas nas imagens
         </h1>
         <p className="text-sm text-acl-muted">
-          Quando outras atletas aparecem nos seus itens, a imagem é delas também. Para licenciar para uso comercial
-          (publicidade, produto), cada uma precisa autorizar. Sem isso, o item continua no acervo e pode ser licenciado
-          para uso editorial, educativo e de pesquisa.
+          Quando outras pessoas aparecem nos seus itens, a imagem é delas também, inclusive nos itens de memória.
+          Cada uma pode autorizar só pesquisa e memória, até uso editorial ou todos os usos, e pode querer entrar no
+          rateio das licenças. Nada aqui tira um item do acervo. Para licenciar para uso comercial (publicidade,
+          produto), todas precisam autorizar todos os usos.
         </p>
       </div>
 
@@ -68,10 +69,9 @@ export default function AtletaAutorizacoes() {
         <p role="alert" className="text-sm text-acl-wine">{erro}</p>
       ) : itens.length === 0 ? (
         <div className="card-editorial p-6 text-center space-y-1">
-          <p className="text-sm text-acl-ink">Você ainda não tem itens oferecidos para licenciamento.</p>
+          <p className="text-sm text-acl-ink">Você ainda não tem itens no acervo.</p>
           <p className="text-xs text-acl-muted">
-            Itens de memória e pesquisa não precisam de autorização. Para licenciar, o primeiro passo é o{" "}
-            <Link to="/dashboard/contrato" className="underline">seu contrato</Link>.
+            Cadastre seus itens em <Link to="/dashboard/acervo" className="underline">Meu acervo</Link>.
           </p>
         </div>
       ) : (
