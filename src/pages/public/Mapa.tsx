@@ -172,7 +172,7 @@ export default function Mapa() {
           {!error && atletas.length > 0 && (
             <div className="grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-8">
               <Suspense fallback={<div className="h-[520px] bg-acl-line/40 animate-pulse" />}>
-                <MapaPontos pontos={pontos} rotuloAcessivel="Mapa das cidades natais das atletas" />
+                <MapaPontos pontos={pontos} destaqueUf={uf || undefined} enquadrarEstado rotuloAcessivel="Mapa das cidades natais das atletas" />
               </Suspense>
 
               {/* Lista: o mesmo conteúdo do mapa, em texto (leitores de tela e quem prefere ler) */}
