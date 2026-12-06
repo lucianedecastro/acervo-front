@@ -6,6 +6,7 @@ import { Modalidade } from "@/types/modalidade"
 import { ItemAcervoCreateDTO, StatusItem, TipoItemAcervo, TIPO_ITEM_LABEL, STATUS_ITEM_LABEL } from "@/types/itemAcervo"
 import { Save, ArrowLeft, ImagePlus, Trash2 } from "lucide-react"
 import SeloBlockchainAdmin from "@/components/SeloBlockchainAdmin"
+import PessoasNaImagemDoItem from "@/components/PessoasNaImagemDoItem"
 import { mensagemDeErro } from "@/utils/erroApi"
 
 export default function AdminItemAcervoForm() {
@@ -285,6 +286,8 @@ export default function AdminItemAcervoForm() {
           )}
         </div>
       </form>
+
+      {isEdit && id && <PessoasNaImagemDoItem itemId={id} modo="admin" />}
 
       {isEdit && id && <SeloBlockchainAdmin itemId={id} />}
     </div>

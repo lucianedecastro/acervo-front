@@ -1,6 +1,8 @@
 import { ConferenciaAssinatura, TipoAssinaturaContrato } from "@/types/contrato"
 
 export type PresencaImagem = "SO_TITULAR" | "OUTRAS_IDENTIFICADAS" | "NAO_IDENTIFICADAS" | "COLETIVA"
+/** Até onde a pessoa autorizou o uso (cumulativo: COMERCIAL inclui os outros). */
+export type UsoAutorizadoImagem = "PESQUISA" | "EDITORIAL" | "COMERCIAL"
 export type StatusAutorizacaoImagem = "PENDENTE" | "AGUARDANDO_VALIDACAO" | "AUTORIZADA" | "RECUSADA" | "REVOGADA"
 
 export interface PessoaNaImagem {
@@ -20,6 +22,9 @@ export interface PessoaNaImagem {
   decididoPor: string | null
   decididoEm: string | null
   motivo: string | null
+  nivelAutorizado: UsoAutorizadoImagem | null
+  /** Quer entrar no rateio das licenças pagas (pagamento dividido: fase futura) */
+  aceitaRateio: boolean
 }
 
 export interface AutorizacaoImagemItem {
@@ -32,6 +37,9 @@ export interface AutorizacaoImagemItem {
   usoComercialLiberado: boolean
   motivoBloqueio: string | null
   aguardandoValidacao: number
+  /** Oferecido para licenciamento; os demais são memória e pesquisa */
+  licenciavel: boolean
+  statusItem: string | null
 }
 
 export interface PessoaDeclarada {
@@ -51,4 +59,6 @@ export interface DecisaoAutorizacaoDTO {
   tipoAssinatura?: TipoAssinaturaContrato
   assinadoPor?: string
   motivo?: string
+  nivel?: UsoAutorizadoImagem
+  aceitaRateio?: boolean
 }

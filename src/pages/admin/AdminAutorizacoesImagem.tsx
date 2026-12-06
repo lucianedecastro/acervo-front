@@ -8,14 +8,16 @@ import { mensagemDeErro } from "@/utils/erroApi"
 import { URL_MODELO_ANUENCIA } from "@/utils/autorizacaoImagem"
 import { Download, Search, X } from "lucide-react"
 
-type Filtro = "CONFERIR" | "BLOQUEADOS" | "LIBERADOS" | "TODOS"
+type Filtro = "CONFERIR" | "FALTA" | "OUTRAS" | "TODOS"
 
 const FILTROS: { valor: Filtro; rotulo: string }[] = [
   { valor: "CONFERIR", rotulo: "Termos para conferir" },
-  { valor: "BLOQUEADOS", rotulo: "Só editorial" },
-  { valor: "LIBERADOS", rotulo: "Comercial liberado" },
+  { valor: "FALTA", rotulo: "Falta informar" },
+  { valor: "OUTRAS", rotulo: "Com outras pessoas" },
   { valor: "TODOS", rotulo: "Todos" },
 ]
+
+const temOutras = (i: AutorizacaoImagemItem) => i.presencaImagem !== null && i.presencaImagem !== "SO_TITULAR"
 
 const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
 
@@ -48,8 +50,8 @@ export default function AdminAutorizacoesImagem() {
   const nomes = useMemo(() => Object.fromEntries(atletas.map(a => [a.id, a.nome])), [atletas])
   const contagem = {
     CONFERIR: itens.filter(i => i.aguardandoValidacao > 0).length,
-    BLOQUEADOS: itens.filter(i => !i.usoComercialLiberado).length,
-    LIBERADOS: itens.filter(i => i.usoComercialLiberado).length,
+    FALTA: itens.filter(i => i.presencaImagem === null).length,
+    OUTRAS: itens.filter(temOutras).length,
     TODOS: itens.length,
   }
 
@@ -58,8 +60,8 @@ export default function AdminAutorizacoesImagem() {
   const visiveis = itemFoco ? itens.filter(i => i.itemId === itemFoco) : itens.filter(i =>
     (filtro === "TODOS"
       || (filtro === "CONFERIR" && i.aguardandoValidacao > 0)
-      || (filtro === "BLOQUEADOS" && !i.usoComercialLiberado)
-      || (filtro === "LIBERADOS" && i.usoComercialLiberado))
+      || (filtro === "FALTA" && i.presencaImagem === null)
+      || (filtro === "OUTRAS" && temOutras(i)))
     && (!busca.trim() || semAcento([i.titulo, ...i.atletasIds.map(id => nomes[id] ?? "")].join(" ")).includes(semAcento(busca.trim()))))
 
   // Sugestões da busca: itens (abrem só aquele item) e atletas (filtram por ela)
@@ -82,9 +84,15 @@ export default function AdminAutorizacoesImagem() {
       <div>
         <h1 className="font-serif text-2xl sm:text-3xl text-acl-ink mb-1">Autorizações de imagem</h1>
         <p className="text-sm text-acl-muted max-w-3xl">
-          Outras pessoas que aparecem nos itens oferecidos para licenciamento. Sem a autorização de todas, o item
-          só pode ser licenciado para uso editorial, educativo e de pesquisa. Itens de memória não entram aqui.
+          As outras pessoas que aparecem nos itens do acervo, memorial inclusive. A imagem é delas também: cada uma
+          pode autorizar só pesquisa e memória, até uso editorial ou todos os usos, e pode pedir para entrar no rateio.
+          Nada aqui tira um item do ar. Para licenciar para uso comercial, todas precisam autorizar todos os usos.
         </p>
+        <ol className="text-xs text-acl-ink-soft mt-2 flex flex-wrap gap-x-4 gap-y-1">
+          <li><strong className="text-acl-ink">1.</strong> Diga se há outras pessoas (aqui ou no próprio item)</li>
+          <li><strong className="text-acl-ink">2.</strong> Envie o termo assinado de cada pessoa</li>
+          <li><strong className="text-acl-ink">3.</strong> Confira o termo e marque até onde ela autorizou</li>
+        </ol>
         <a href={URL_MODELO_ANUENCIA} download className="inline-flex items-center gap-1.5 text-sm text-acl-gold-text hover:underline mt-2">
           <Download size={14} aria-hidden="true" /> Modelo do termo de anuência
         </a>
@@ -161,7 +169,7 @@ export default function AdminAutorizacoesImagem() {
       ) : visiveis.length === 0 ? (
         <p className="card-editorial p-8 text-center text-sm text-acl-muted">
           {itemFoco
-            ? "Este item ainda não está oferecido para licenciamento, então não precisa de autorizações."
+            ? "Este item não foi encontrado (pode estar arquivado)."
             : "Nenhum item neste filtro."}
         </p>
       ) : (
@@ -170,6 +178,7 @@ export default function AdminAutorizacoesImagem() {
             <div key={item.itemId} className="space-y-1">
               <p className="text-xs text-acl-muted flex flex-wrap gap-x-3">
                 <span>Titular: {item.atletasIds.length ? item.atletasIds.map(id => nomes[id] ?? id).join(", ") : "—"}</span>
+                <span>{item.licenciavel ? "Licenciável" : "Memória e pesquisa"}</span>
                 {!itemFoco && (
                   <Link to={`/admin/acervo/editar/${item.itemId}`} className="text-acl-gold-text hover:underline">Abrir o item</Link>
                 )}

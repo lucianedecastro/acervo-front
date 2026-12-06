@@ -1,4 +1,4 @@
-import { PresencaImagem, StatusAutorizacaoImagem } from "@/types/autorizacaoImagem"
+import { AutorizacaoImagemItem, PresencaImagem, StatusAutorizacaoImagem, UsoAutorizadoImagem } from "@/types/autorizacaoImagem"
 
 /** Modelo de termo para a apresentação, até a advogada escrever o definitivo. */
 export const URL_MODELO_ANUENCIA = "/modelos/termo-anuencia-imagem-modelo.pdf"
@@ -44,3 +44,24 @@ export const FINALIDADES_USO = [
 
 export const ehUsoComercial = (tipoUso: string) =>
   /COMERC|PUBLICID|PUBLICIT|PROPAGAND/.test(tipoUso.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase())
+
+/** Níveis de autorização, do menor para o maior (cada um inclui os anteriores). */
+export const NIVEIS_USO: { valor: UsoAutorizadoImagem; rotulo: string; detalhe: string }[] = [
+  { valor: "PESQUISA", rotulo: "Pesquisa e memória", detalhe: "Acervo, pesquisa e educação" },
+  { valor: "EDITORIAL", rotulo: "Até uso editorial", detalhe: "Também jornal, revista, livro, exposição" },
+  { valor: "COMERCIAL", rotulo: "Todos os usos", detalhe: "Também publicidade e produto" },
+]
+
+export const ROTULO_NIVEL: Record<UsoAutorizadoImagem, string> = {
+  PESQUISA: "pesquisa e memória",
+  EDITORIAL: "até uso editorial",
+  COMERCIAL: "todos os usos",
+}
+
+/** Resumo de quem aparece, em linguagem simples. */
+export function resumoPresenca(item: AutorizacaoImagemItem, titular = "a titular"): string {
+  if (item.presencaImagem === null) return "Falta informar"
+  if (item.presencaImagem === "SO_TITULAR") return `Só ${titular}, sem outras pessoas`
+  const n = item.pessoas.length
+  return n === 0 ? "Há outras pessoas" : n === 1 ? "Há outra pessoa" : `Há ${n} outras pessoas`
+}

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { itemAcervoService } from "@/services/itemAcervoService"
 import { modalidadeService } from "@/services/modalidadeService"
+import PessoasNaImagemDoItem from "@/components/PessoasNaImagemDoItem"
 import {
   ItemAcervoResponseDTO,
   MeuItemAcervoDTO,
@@ -295,6 +296,8 @@ export default function AtletaAcervo() {
           </div>
         </form>
       )}
+
+      {formAberto && editandoId && <PessoasNaImagemDoItem key={editandoId} itemId={editandoId} modo="atleta" />}
 
       {/* Lista */}
       {itens.length === 0 && !formAberto ? (
