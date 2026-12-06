@@ -14,6 +14,7 @@ const STATUS_LABEL: Record<string, string> = {
   CANCELADO: "Cancelado",
   EM_ANALISE_JURIDICA: "Em análise jurídica",
   FINALIZADO: "Encerrado",
+  PENDENTE: "Registro antigo",
 }
 
 const STATUS_CLASSE: Record<string, string> = {
