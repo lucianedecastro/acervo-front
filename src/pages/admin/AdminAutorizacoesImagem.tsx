@@ -62,6 +62,18 @@ export default function AdminAutorizacoesImagem() {
       || (filtro === "LIBERADOS" && i.usoComercialLiberado))
     && (!busca.trim() || semAcento([i.titulo, ...i.atletasIds.map(id => nomes[id] ?? "")].join(" ")).includes(semAcento(busca.trim()))))
 
+  // Sugestões da busca: itens (abrem só aquele item) e atletas (filtram por ela)
+  const termo = semAcento(busca.trim())
+  const sugestoesItens = termo
+    ? itens.filter(i => semAcento(i.titulo).includes(termo)).slice(0, 6)
+    : []
+  const sugestoesAtletas = termo
+    ? atletas.filter(a => semAcento(a.nome).includes(termo) && itens.some(i => i.atletasIds.includes(a.id))).slice(0, 4)
+    : []
+  const [mostrarSugestoes, setMostrarSugestoes] = useState(false)
+  const escolherItem = (id: string) => { setMostrarSugestoes(false); setBusca(""); setParams({ item: id }) }
+  const escolherAtleta = (nome: string) => { setMostrarSugestoes(false); setBusca(nome); setFiltro("TODOS") }
+
   const atualizar = (novo: AutorizacaoImagemItem) =>
     setItens(lista => lista.map(i => (i.itemId === novo.itemId ? novo : i)))
 
@@ -107,9 +119,37 @@ export default function AdminAutorizacoesImagem() {
         </div>
         <div className="relative flex-1">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-acl-muted" aria-hidden="true" />
-          <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar por item ou atleta"
-            aria-label="Buscar por item ou atleta"
+          <input value={busca} onChange={e => { setBusca(e.target.value); setMostrarSugestoes(true) }}
+            onFocus={() => setMostrarSugestoes(true)}
+            onBlur={() => setTimeout(() => setMostrarSugestoes(false), 150)}
+            onKeyDown={e => { if (e.key === "Escape") setMostrarSugestoes(false) }}
+            placeholder="Digite parte do nome do item ou da atleta"
+            aria-label="Buscar por item ou atleta" aria-autocomplete="list" aria-expanded={mostrarSugestoes}
             className="w-full pl-9 pr-3 py-2 border border-acl-line rounded-sm text-sm focus:outline-none focus:border-acl-gold-deep" />
+          {mostrarSugestoes && (sugestoesItens.length > 0 || sugestoesAtletas.length > 0) && (
+            <ul role="listbox" className="absolute z-20 left-0 right-0 mt-1 bg-white border border-acl-line rounded-sm shadow-sm max-h-80 overflow-auto text-sm">
+              {sugestoesItens.map(i => (
+                <li key={i.itemId}>
+                  <button type="button" role="option" aria-selected="false" onMouseDown={e => e.preventDefault()} onClick={() => escolherItem(i.itemId)}
+                    className="w-full text-left px-3 py-2 hover:bg-acl-gold/10">
+                    <span className="text-acl-ink">{i.titulo}</span>
+                    <span className="block text-xs text-acl-muted">
+                      Item · {i.atletasIds.map(id => nomes[id] ?? "").filter(Boolean).join(", ") || "sem titular"}
+                    </span>
+                  </button>
+                </li>
+              ))}
+              {sugestoesAtletas.map(a => (
+                <li key={a.id}>
+                  <button type="button" role="option" aria-selected="false" onMouseDown={e => e.preventDefault()} onClick={() => escolherAtleta(a.nome)}
+                    className="w-full text-left px-3 py-2 hover:bg-acl-gold/10">
+                    <span className="text-acl-ink">{a.nome}</span>
+                    <span className="block text-xs text-acl-muted">Atleta · ver todos os itens dela</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
       )}
