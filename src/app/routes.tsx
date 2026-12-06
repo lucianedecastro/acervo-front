@@ -28,6 +28,7 @@ import AtletasList from "@/pages/public/AtletasList"
 import AtletaDetail from "@/pages/public/AtletaDetail"
 import ItemAcervoDetail from "@/pages/public/ItemAcervoDetail"
 import Pioneiras from "@/pages/public/Pioneiras"
+import Mapa from "@/pages/public/Mapa"
 import PioneiraDetail from "@/pages/public/PioneiraDetail"
 import Login from "@/pages/admin/Login"
 
@@ -99,6 +100,7 @@ export function AppRoutes() {
         <Route path="/atleta/:slug" element={<AtletaDetail />} />
 
         <Route path="/pioneiras" element={<Pioneiras />} />
+        <Route path="/mapa" element={<Mapa />} />
         <Route path="/pioneiras/:id" element={<PioneiraDetail />} />
 
         {/* Detalhe do Item do Acervo */}

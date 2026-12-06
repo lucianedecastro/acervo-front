@@ -32,6 +32,7 @@ export interface AtletaParaSeo {
   fotoDestaqueUrl?: string | null
   fotoDestaque?: { url?: string | null } | null
   fotoPerfil?: { url?: string | null } | null
+  naturalidade?: { cidade?: string | null; uf?: string | null } | null
 }
 
 export interface ModalidadeParaSeo {
@@ -108,6 +109,9 @@ export function seoAtleta(atleta: AtletaParaSeo, modalidades: string[] = []): Se
   if (atleta.nomeSocial && atleta.nomeSocial.trim() !== atleta.nome) pessoa.alternateName = atleta.nome
   if (modalidades.length) pessoa.knowsAbout = modalidades
   if (foto) pessoa.image = foto
+  if (atleta.naturalidade?.cidade && atleta.naturalidade?.uf) {
+    pessoa.birthPlace = { "@type": "Place", name: `${atleta.naturalidade.cidade}, ${atleta.naturalidade.uf}, Brasil` }
+  }
 
   return {
     titulo: `${nome}${esporte} | ${NOME_SITE}`,

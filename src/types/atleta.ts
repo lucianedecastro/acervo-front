@@ -38,6 +38,32 @@ export interface FotoPerfilPublicaDTO {
    MODELO PRINCIPAL
    ===================== */
 
+/* =====================
+   CIDADE NATAL (MAPA)
+   ===================== */
+
+export interface LocalAtleta {
+  /** Sigla do estado, ex.: "SC" */
+  uf: string
+  /** Nome do município */
+  cidade: string
+  codigoIbge?: number | null
+  latitude?: number | null
+  longitude?: number | null
+}
+
+/** Atleta como vem de GET /atletas/mapa */
+export interface AtletaMapaDTO {
+  id: string
+  nome: string
+  nomeSocial?: string | null
+  slug: string
+  modalidadesIds: string[]
+  fotoUrl?: string | null
+  pioneira: boolean
+  naturalidade: LocalAtleta
+}
+
 export interface Atleta {
   id: string
   nome: string
@@ -100,6 +126,8 @@ export interface Atleta {
   statusAtleta: StatusAtleta
   /** Marcada pela curadoria como pioneira (seção Pioneiras) */
   pioneira?: boolean
+  /** Cidade natal (mapa) */
+  naturalidade?: LocalAtleta | null
   criadoEm: string
   atualizadoEm: string
 }
@@ -158,6 +186,8 @@ export interface AtletaFormDTO {
 
   statusAtleta?: StatusAtleta
   pioneira?: boolean
+  /** Cidade natal. Sem estado ou cidade apaga. */
+  naturalidade?: LocalAtleta | null
 }
 
 /* =====================
@@ -179,6 +209,8 @@ export interface AtletaAutoAtualizacaoDTO {
   agencia?: string
   conta?: string
   tipoConta?: string
+  /** Cidade natal. Sem estado ou cidade apaga. */
+  naturalidade?: LocalAtleta | null
 }
 
 /* =====================

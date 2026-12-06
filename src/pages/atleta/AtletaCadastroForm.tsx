@@ -4,8 +4,9 @@ import { useNavigate } from "react-router-dom"
 import { atletaService } from "@/services/atletaService"
 import { modalidadeService } from "@/services/modalidadeService"
 import { ModalidadePublicaDTO } from "@/types/modalidade"
-import { Atleta, TipoChavePix } from "@/types/atleta"
+import { Atleta, LocalAtleta, TipoChavePix } from "@/types/atleta"
 import RichTextEditor from "@/components/RichTextEditor"
+import SeletorCidadeNatal from "@/components/SeletorCidadeNatal"
 import {
   CreditCard,
   Trophy,
@@ -96,6 +97,7 @@ export default function AtletaCadastroForm() {
   const [biografia, setBiografia] = useState("")
   const [modalidades, setModalidades] = useState<ModalidadePublicaDTO[]>([])
   const [modalidadesSelecionadas, setModalidadesSelecionadas] = useState<string[]>([])
+  const [naturalidade, setNaturalidade] = useState<LocalAtleta | null>(null)
 
   /* ======================= REPRESENTAÇÃO (ESPÓLIO) ======================= */
   const [nomeRepresentante, setNomeRepresentante] = useState("")
@@ -127,6 +129,7 @@ export default function AtletaCadastroForm() {
         setNomeSocial(eu.nomeSocial || "")
         setBiografia(eu.biografia || "")
         setModalidadesSelecionadas(eu.modalidadesIds || [])
+        setNaturalidade(eu.naturalidade ?? null)
         setNomeRepresentante(eu.nomeRepresentante || "")
         setCpfRepresentante(eu.cpfRepresentante || "")
         setVinculoRepresentante(eu.vinculoRepresentante || "")
@@ -158,6 +161,8 @@ export default function AtletaCadastroForm() {
         nomeSocial,
         biografia,
         modalidades: modalidadesSelecionadas,
+        // Objeto vazio apaga a cidade natal
+        naturalidade: naturalidade ?? { uf: "", cidade: "" },
         nomeRepresentante,
         cpfRepresentante,
         vinculoRepresentante,
@@ -250,6 +255,12 @@ export default function AtletaCadastroForm() {
                 </button>
               ))}
             </div>
+          </div>
+
+          <div>
+            <span className={labelClass}>Cidade natal</span>
+            <SeletorCidadeNatal value={naturalidade} onChange={setNaturalidade} idPrefixo="meu-natal" />
+            <p className="mt-2 text-xs text-acl-muted">Aparece no seu perfil público e no Mapa das atletas.</p>
           </div>
         </SecaoCollapsible>
 

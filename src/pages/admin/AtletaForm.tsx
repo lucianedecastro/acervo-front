@@ -5,12 +5,14 @@ import { modalidadeService } from "@/services/modalidadeService"
 import { Modalidade } from "@/types/modalidade"
 import {
   CategoriaAtleta,
+  LocalAtleta,
   StatusAtleta,
   StatusVerificacao,
   TipoChavePix,
 } from "@/types/atleta"
 import { UserPlus, Save, X, Upload } from "lucide-react"
 import RichTextEditor from "@/components/RichTextEditor"
+import SeletorCidadeNatal from "@/components/SeletorCidadeNatal"
 
 export default function AtletaForm() {
   const { id } = useParams<{ id: string }>()
@@ -42,6 +44,7 @@ export default function AtletaForm() {
 
   const [statusAtleta, setStatusAtleta] = useState<StatusAtleta>("ATIVO")
   const [pioneira, setPioneira] = useState(false)
+  const [naturalidade, setNaturalidade] = useState<LocalAtleta | null>(null)
   const [slugAtual, setSlugAtual] = useState("")
   const [nomeSalvo, setNomeSalvo] = useState("")
   const [atualizandoSlug, setAtualizandoSlug] = useState(false)
@@ -119,6 +122,7 @@ export default function AtletaForm() {
           setModalidadesSelecionadas(data.modalidadesIds || [])
           setStatusAtleta(data.statusAtleta || "ATIVO")
           setPioneira(Boolean(data.pioneira))
+          setNaturalidade(data.naturalidade ?? null)
           setStatusVerificacao(data.statusVerificacao || "PENDENTE")
           setObservacoesAdmin(data.observacoesAdmin || "")
         }
@@ -167,6 +171,8 @@ export default function AtletaForm() {
       categoria,
       statusAtleta,
       pioneira,
+      // Objeto vazio apaga a cidade natal; nunca nulo, para a API não "manter" a antiga.
+      naturalidade: naturalidade ?? { uf: "", cidade: "" },
     }
 
     try {
@@ -360,6 +366,13 @@ export default function AtletaForm() {
     </div>
     </section>
 
+
+      {/* CIDADE NATAL */}
+      <section className="card-editorial p-6 space-y-3">
+        <h2 className="text-sm text-acl-ink-soft">Cidade natal</h2>
+        <p className="text-xs text-acl-muted">Aparece no perfil público e no Mapa das atletas.</p>
+        <SeletorCidadeNatal value={naturalidade} onChange={setNaturalidade} idPrefixo="admin-natal" />
+      </section>
 
       {/* BIOGRAFIA */}
       <section className="card-editorial p-6 space-y-3">
