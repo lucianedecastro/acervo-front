@@ -18,7 +18,8 @@ import {
   User,
   Menu,
   X,
-  Inbox
+  Inbox,
+  BarChart3
 } from "lucide-react"
 import { useState, useEffect } from "react"
 import LogoMarca from "@/components/LogoMarca"
@@ -205,6 +206,11 @@ export default function LayoutAdmin() {
           <NavLink to="/admin/pioneiras" className={navLinkClass} title="Pioneiras" onClick={closeMobileSidebar}>
             <Milestone size={17} />
             {showLabels && <span>Pioneiras</span>}
+          </NavLink>
+
+          <NavLink to="/admin/relatorios" className={navLinkClass} title="Relatórios" onClick={closeMobileSidebar}>
+            <BarChart3 size={17} />
+            {showLabels && <span>Relatórios</span>}
           </NavLink>
 
           <NavLink to="/admin/licenciamentos/pedidos" className={navLinkClass} title="Pedidos" onClick={closeMobileSidebar}>
