@@ -13,6 +13,9 @@ import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
 import ProntidaoPagamentos from "@/components/ProntidaoPagamentos"
 import { Calculator, CheckCircle, Copy, ExternalLink, Receipt, RefreshCw, FlaskConical } from "lucide-react"
 import { mensagemDeErro } from "@/utils/erroApi"
+import { autorizacaoImagemService } from "@/services/autorizacaoImagemService"
+import { AutorizacaoImagemItem } from "@/types/autorizacaoImagem"
+import { FINALIDADES_USO, ehUsoComercial } from "@/utils/autorizacaoImagem"
 import { classeStatusFinanceiro, estaPaga, moeda, rotuloStatusFinanceiro } from "@/utils/statusFinanceiro"
 
 const soDigitos = (v: string) => v.replace(/\D/g, "")
@@ -21,6 +24,7 @@ export default function AdminSimulacaoLicenciamento() {
   const [itens, setItens] = useState<ItemAcervoResponseDTO[]>([])
   const [nomesAtletas, setNomesAtletas] = useState<Record<string, string>>({})
   const [prontidao, setProntidao] = useState<Prontidao | null>(null)
+  const [autorizacoes, setAutorizacoes] = useState<Record<string, AutorizacaoImagemItem>>({})
   const [itemAcervoId, setItemAcervoId] = useState("")
   const [atletaId, setAtletaId] = useState("")
   const [tipoUso, setTipoUso] = useState("")
@@ -41,8 +45,10 @@ export default function AdminSimulacaoLicenciamento() {
     Promise.all([
       itemAcervoService.listarAdmin(),
       atletaService.listarTodasAdmin().catch(() => []),
+      autorizacaoImagemService.admin.listar().catch(() => []),
     ])
-      .then(([lista, atletas]) => {
+      .then(([lista, atletas, auts]) => {
+        setAutorizacoes(Object.fromEntries(auts.map(a => [a.itemId, a])))
         // Só itens oferecidos para licenciamento (memorial e consulta não se vendem).
         setItens(lista.filter(i => i.disponivelParaLicenciamento && i.status === "DISPONIVEL_LICENCIAMENTO"))
         setNomesAtletas(Object.fromEntries(atletas.map(a => [a.id, a.nome])))
@@ -51,6 +57,10 @@ export default function AdminSimulacaoLicenciamento() {
   }, [])
 
   const itemEscolhido = useMemo(() => itens.find(i => i.id === itemAcervoId), [itens, itemAcervoId])
+  const autorizacaoItem = autorizacoes[itemAcervoId]
+  const bloqueioComercial = itemAcervoId && ehUsoComercial(tipoUso) && autorizacaoItem && !autorizacaoItem.usoComercialLiberado
+    ? autorizacaoItem.motivoBloqueio ?? "faltam autorizações"
+    : null
 
   function trocarItem(id: string) {
     setItemAcervoId(id)
@@ -185,14 +195,22 @@ export default function AdminSimulacaoLicenciamento() {
 
           <div>
             <label htmlFor="sim-uso" className="block text-xs text-acl-muted mb-1.5">Tipo de uso</label>
-            <input
+            <select
               id="sim-uso"
               value={tipoUso}
-              onChange={e => setTipoUso(e.target.value)}
+              onChange={e => { setTipoUso(e.target.value); setResultado(null); setVenda(null) }}
               required
-              placeholder="Ex.: Editorial, Comercial"
-              className="w-full border border-acl-line rounded-sm p-2.5 text-sm focus:outline-none focus:border-acl-gold-deep"
-            />
+              className="w-full border border-acl-line rounded-sm p-2.5 text-sm bg-white focus:outline-none focus:border-acl-gold-deep"
+            >
+              <option value="">Selecione</option>
+              {FINALIDADES_USO.map(f => <option key={f.valor} value={f.valor}>{f.rotulo}</option>)}
+            </select>
+            {bloqueioComercial && (
+              <p className="text-xs text-amber-800 mt-1.5">
+                Uso comercial bloqueado: {bloqueioComercial.toLowerCase()}. Veja em{" "}
+                <Link to="/admin/autorizacoes-imagem" className="underline">Autorizações</Link>.
+              </p>
+            )}
           </div>
 
           <div>
@@ -208,7 +226,7 @@ export default function AdminSimulacaoLicenciamento() {
             />
           </div>
 
-          <button type="submit" disabled={loading} className="btn-primary w-full disabled:opacity-50">
+          <button type="submit" disabled={loading || !!bloqueioComercial} className="btn-primary w-full disabled:opacity-50">
             {loading ? "Calculando..." : "Simular licenciamento"}
           </button>
         </form>
