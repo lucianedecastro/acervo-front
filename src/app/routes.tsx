@@ -78,6 +78,7 @@ import AdminAcervo from "@/pages/admin/AdminAcervo"
 import AdminItemAcervoForm from "@/pages/admin/AdminItemAcervoForm"
 import AdminItemAcervoImagens from "@/pages/admin/AdminItemAcervoImagens"
 import AdminPioneiras from "@/pages/admin/AdminPioneiras"
+import AdminRelatorios from "@/pages/admin/AdminRelatorios"
 import PioneiraForm from "@/pages/admin/PioneiraForm"
 
 export function AppRoutes() {
@@ -186,6 +187,9 @@ export function AppRoutes() {
 
         {/* Modalidades */}
         <Route path="modalidades" element={<AdminModalidades />} />
+
+        {/* Relatórios (PDF e Excel) */}
+        <Route path="relatorios" element={<AdminRelatorios />} />
 
         {/* Pioneiras */}
         <Route path="pioneiras" element={<AdminPioneiras />} />
