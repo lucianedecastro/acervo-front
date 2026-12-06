@@ -21,6 +21,7 @@ export default function LayoutPublic() {
     { to: "/modalidades", label: "Modalidades" },
     { to: "/atletas", label: "Atletas" },
     { to: "/pioneiras", label: "Pioneiras" },
+    { to: "/mapa", label: "Mapa" },
     { to: "/carmen-lydia", label: "Carmen Lydia" },
     { to: "/sobre", label: "Sobre" },
     { to: "/arquitetura", label: "Arquitetura" },

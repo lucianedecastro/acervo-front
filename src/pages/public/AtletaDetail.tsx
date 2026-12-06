@@ -13,6 +13,8 @@ import { MarcoPioneiro } from "@/types/pioneira"
 import { modalidadeService } from "@/services/modalidadeService"
 import { useSeo } from "@/seo/useSeo"
 import { seoAtleta } from "@/seo/metadados"
+import CidadeNatalAtleta from "@/components/mapa/CidadeNatalAtleta"
+import { rotuloLocal } from "@/utils/municipios"
 
 const categoriaLabel: Record<string, string> = {
   ATIVA: "Ativa",
@@ -146,6 +148,9 @@ export default function AtletaDetail() {
             <h1 className="font-serif text-3xl md:text-5xl text-acl-ink">
               {atleta.nome}
             </h1>
+            {rotuloLocal(atleta.naturalidade) && (
+              <p className="mt-4 text-acl-ink-soft">Nasceu em {rotuloLocal(atleta.naturalidade)}</p>
+            )}
           </div>
         </div>
       </section>
@@ -168,6 +173,11 @@ export default function AtletaDetail() {
           )}
         </div>
       </section>
+
+      {/* Cidade natal */}
+      {atleta.naturalidade?.cidade && atleta.naturalidade?.uf && (
+        <CidadeNatalAtleta local={atleta.naturalidade} nome={atleta.nomeSocial || atleta.nome} />
+      )}
 
       {/* Marcos pioneiros */}
       {marcos.length > 0 && (

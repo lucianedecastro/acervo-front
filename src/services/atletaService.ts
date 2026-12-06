@@ -9,6 +9,7 @@ import {
   AtletaFormDTO,
   AtletaRegistroDTO,
   AtletaAutoAtualizacaoDTO,
+  AtletaMapaDTO,
   DashboardAtletaDTO,
 } from "@/types/atleta"
 import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
@@ -32,6 +33,12 @@ export const atletaService = {
   /** Atletas marcadas como pioneiras (seção Pioneiras da Home e de /pioneiras) */
   async listarPioneiras(): Promise<Atleta[]> {
     const response = await api.get<Atleta[]>("/atletas", { params: { pioneira: true } })
+    return response.data
+  },
+
+  /** Atletas com cidade natal, para a página Mapa */
+  async listarMapa(): Promise<AtletaMapaDTO[]> {
+    const response = await api.get<AtletaMapaDTO[]>("/atletas/mapa")
     return response.data
   },
 
