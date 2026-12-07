@@ -230,3 +230,95 @@ export function tagsHead(seo: Seo): string {
   }
   return linhas.join("\n    ")
 }
+
+/* =====================================================
+   Páginas fixas do site público
+   Cada uma ganha título, descrição e endereço canônico
+   próprios no HTML entregue aos buscadores; sem isso o
+   Google recebia o mesmo HTML para todas e tratava
+   algumas como cópia da página inicial.
+   ===================================================== */
+
+export interface PaginaFixa {
+  titulo: string
+  h1: string
+  descricao: string
+}
+
+export const PAGINAS_FIXAS: Record<string, PaginaFixa> = {
+  "/": {
+    titulo: NOME_COMPLETO,
+    h1: "Toda atleta que competiu faz parte desta história",
+    descricao: DESCRICAO_PADRAO,
+  },
+  "/sobre": {
+    titulo: `Sobre o acervo | ${NOME_SITE}`,
+    h1: 'Acervo "Carmen Lydia" da Mulher Brasileira no Esporte',
+    descricao:
+      "Plataforma digital dedicada à preservação, pesquisa e valorização dos acervos pessoais de atletas brasileiras, com atenção às trajetórias historicamente invisibilizadas.",
+  },
+  "/atletas": {
+    titulo: `Atletas | ${NOME_SITE}`,
+    h1: "Atletas",
+    descricao: "Conheça as mulheres que transformaram o esporte brasileiro através de seus acervos pessoais.",
+  },
+  "/modalidades": {
+    titulo: `Modalidades | ${NOME_SITE}`,
+    h1: "Modalidades",
+    descricao:
+      "As modalidades esportivas do acervo e os contextos históricos da presença feminina em cada uma delas.",
+  },
+  "/pioneiras": {
+    titulo: `Pioneiras: linha do tempo | ${NOME_SITE}`,
+    h1: "Pioneiras",
+    descricao:
+      "Antes de cada conquista houve alguém que chegou primeiro: os marcos das atletas que abriram caminho no esporte brasileiro, em ordem cronológica.",
+  },
+  "/mapa": {
+    titulo: `Mapa das atletas | ${NOME_SITE}`,
+    h1: "Mapa das atletas",
+    descricao: "De onde vêm as mulheres que fizeram a história do esporte brasileiro: as cidades natais das atletas do acervo.",
+  },
+  "/arquitetura": {
+    titulo: `Arquitetura da plataforma | ${NOME_SITE}`,
+    h1: "Arquitetura da plataforma",
+    descricao: `Como funciona por dentro o ${NOME_COMPLETO}: tecnologia, licenciamento e selo de autenticidade.`,
+  },
+  "/acessibilidade": {
+    titulo: `Acessibilidade | ${NOME_SITE}`,
+    h1: "Acessibilidade",
+    descricao: `Compromisso e recursos de acessibilidade do ${NOME_COMPLETO}.`,
+  },
+}
+
+export function seoPaginaFixa(caminho: string): Seo | null {
+  const p = PAGINAS_FIXAS[caminho]
+  if (!p) return null
+  return { ...seoPadrao(caminho === "/" ? "/" : caminho), titulo: p.titulo, descricao: p.descricao }
+}
+
+export interface MarcoParaSeo {
+  id: string
+  titulo: string
+  descricao?: string | null
+  ano?: number | null
+  imagemUrl?: string | null
+  atleta?: { nome: string; nomeSocial?: string | null } | null
+}
+
+export function seoMarcoPioneiro(m: MarcoParaSeo): Seo {
+  const url = `${SITE_URL}/pioneiras/${m.id}`
+  const nome = m.atleta ? m.atleta.nomeSocial?.trim() || m.atleta.nome : ""
+  const texto = textoPuro(m.descricao)
+  const descricao = texto
+    ? resumir(texto)
+    : resumir(`${m.titulo}${m.ano ? ` (${m.ano})` : ""}${nome ? `: ${nome}` : ""}. Marco pioneiro no ${NOME_COMPLETO}.`)
+  return {
+    titulo: `${m.titulo}${m.ano ? ` (${m.ano})` : ""} | ${NOME_SITE}`,
+    descricao,
+    url,
+    imagem: m.imagemUrl || IMAGEM_PADRAO,
+    imagemAlt: m.imagemUrl ? (nome ? `Foto de ${nome}` : m.titulo) : "Monograma CL do Acervo Carmen Lydia.",
+    tipo: "article",
+  }
+}

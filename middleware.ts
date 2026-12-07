@@ -8,10 +8,14 @@
    JavaScript, então aqui:
 
    1. /sitemap.xml é gerado na hora a partir da API pública;
-   2. robôs que abrem /atleta/:slug, /modalidades/:slug ou
-      /carmen-lydia
-      recebem o index.html já com título, descrição, prévia,
-      ficha estruturada (JSON-LD) e o texto da biografia.
+   2. robôs que abrem /atleta/:slug, /modalidades/:slug,
+      /pioneiras/:id ou /carmen-lydia recebem o index.html já
+      com título, descrição, endereço canônico, prévia, ficha
+      estruturada (JSON-LD) e o texto da página;
+   3. robôs que abrem as páginas fixas (início, sobre, atletas,
+      modalidades, pioneiras, mapa...) recebem título, descrição
+      e endereço canônico próprios e, nas listas, os links para
+      cada perfil, para o Google encontrar e valorizar as páginas.
 
    Visitantes humanos seguem direto para a SPA, sem custo extra.
    ===================================================== */
@@ -25,13 +29,31 @@ import {
   seoAtleta,
   seoModalidade,
   seoCarmenLydia,
+  seoPaginaFixa,
+  seoMarcoPioneiro,
+  MarcoParaSeo,
+  PAGINAS_FIXAS,
   TEXTO_CARMEN_LYDIA,
   tagsHead,
   textoPuro,
 } from "./src/seo/metadados"
 
 export const config = {
-  matcher: ["/sitemap.xml", "/carmen-lydia", "/atleta/:slug", "/modalidades/:slug"],
+  matcher: [
+    "/",
+    "/sitemap.xml",
+    "/sobre",
+    "/atletas",
+    "/modalidades",
+    "/pioneiras",
+    "/mapa",
+    "/arquitetura",
+    "/acessibilidade",
+    "/carmen-lydia",
+    "/atleta/:slug",
+    "/modalidades/:slug",
+    "/pioneiras/:id",
+  ],
 }
 
 const API_URL = (process.env.VITE_API_URL || "https://acervo-api.onrender.com").replace(/\/$/, "")
@@ -60,7 +82,13 @@ function escapar(v: string): string {
   return v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 }
 
-async function paginaComSeo(request: Request, seo: Seo, titulo: string, texto: string): Promise<Response> {
+async function paginaComSeo(
+  request: Request,
+  seo: Seo,
+  titulo: string,
+  texto: string,
+  links: { href: string; nome: string }[] = []
+): Promise<Response> {
   const base = await fetch(new URL("/index.html", request.url))
   if (!base.ok) return next()
   let html = await base.text()
@@ -69,12 +97,50 @@ async function paginaComSeo(request: Request, seo: Seo, titulo: string, texto: s
   // Conteúdo legível sem JavaScript; o React substitui tudo ao carregar
   html = html.replace(
     '<div id="root"></div>',
-    `<div id="root"><main><h1>${escapar(titulo)}</h1><p>${escapar(texto)}</p></main></div>`
+    `<div id="root"><main><h1>${escapar(titulo)}</h1><p>${escapar(texto)}</p>${listaDeLinks(links)}</main></div>`
   )
 
   return new Response(html, {
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate" },
   })
+}
+
+function listaDeLinks(links: { href: string; nome: string }[]): string {
+  if (!links.length) return ""
+  const itens = links.map((l) => `<li><a href="${escapar(l.href)}">${escapar(l.nome)}</a></li>`).join("")
+  return `<ul>${itens}</ul>`
+}
+
+type AtletaLista = { slug?: string; nome?: string; nomeSocial?: string | null }
+type ModalidadeLista = { slug?: string; nome?: string }
+type MarcoLista = { id?: string; titulo?: string; ano?: number }
+
+/** Links que cada página fixa mostra aos robôs */
+async function linksDaPagina(caminho: string): Promise<{ href: string; nome: string }[]> {
+  const nomeAtleta = (a: AtletaLista) => a.nomeSocial?.trim() || a.nome || a.slug || ""
+  if (caminho === "/atletas" || caminho === "/mapa") {
+    const atletas = (await buscarJson<AtletaLista[]>("/atletas")) || []
+    return atletas.filter((a) => a.slug).map((a) => ({ href: `/atleta/${encodeURIComponent(a.slug!)}`, nome: nomeAtleta(a) }))
+  }
+  if (caminho === "/modalidades") {
+    const mods = (await buscarJson<ModalidadeLista[]>("/modalidades")) || []
+    return mods.filter((m) => m.slug).map((m) => ({ href: `/modalidades/${encodeURIComponent(m.slug!)}`, nome: m.nome || m.slug! }))
+  }
+  if (caminho === "/pioneiras") {
+    const marcos = (await buscarJson<MarcoLista[]>("/pioneiras")) || []
+    return marcos
+      .filter((m) => m.id)
+      .map((m) => ({ href: `/pioneiras/${encodeURIComponent(m.id!)}`, nome: `${m.ano ? `${m.ano}: ` : ""}${m.titulo || ""}` }))
+  }
+  // Início e demais páginas: os caminhos principais do site
+  return [
+    { href: "/atletas", nome: "Atletas" },
+    { href: "/modalidades", nome: "Modalidades" },
+    { href: "/pioneiras", nome: "Pioneiras" },
+    { href: "/mapa", nome: "Mapa das atletas" },
+    { href: "/carmen-lydia", nome: "Quem foi Carmen Lydia" },
+    { href: "/sobre", nome: "Sobre o acervo" },
+  ]
 }
 
 async function sitemap(): Promise<Response> {
@@ -84,7 +150,7 @@ async function sitemap(): Promise<Response> {
     buscarJson<{ id?: string }[]>("/pioneiras", 20000),
   ])
 
-  const caminhos = ["/", "/atletas", "/modalidades", "/pioneiras", "/carmen-lydia", "/sobre", "/arquitetura", "/acessibilidade"]
+  const caminhos = [...Object.keys(PAGINAS_FIXAS), "/carmen-lydia"]
   for (const a of atletas || []) if (a.slug) caminhos.push(`/atleta/${encodeURIComponent(a.slug)}`)
   for (const m of modalidades || []) if (m.slug) caminhos.push(`/modalidades/${encodeURIComponent(m.slug)}`)
   for (const p of marcos || []) if (p.id) caminhos.push(`/pioneiras/${encodeURIComponent(p.id)}`)
@@ -112,7 +178,13 @@ export default async function middleware(request: Request) {
   const ua = request.headers.get("user-agent") || ""
   if (!ROBOS.test(ua)) return next()
 
-  if (url.pathname.replace(/\/$/, "") === "/carmen-lydia") {
+  const caminho = url.pathname === "/" ? "/" : url.pathname.replace(/\/$/, "")
+  const fixa = seoPaginaFixa(caminho)
+  if (fixa) {
+    return paginaComSeo(request, fixa, PAGINAS_FIXAS[caminho].h1, fixa.descricao, await linksDaPagina(caminho))
+  }
+
+  if (caminho === "/carmen-lydia") {
     return paginaComSeo(request, seoCarmenLydia(), "Carmen Lydia, a menina que saltava da ponte", TEXTO_CARMEN_LYDIA)
   }
 
@@ -142,6 +214,17 @@ export default async function middleware(request: Request) {
     if (!m) return next()
     const seo = seoModalidade(m)
     return paginaComSeo(request, seo, m.nome, textoPuro(m.historia) || seo.descricao)
+  }
+
+  if (rota === "pioneiras") {
+    const m = await buscarJson<MarcoParaSeo>(`/pioneiras/${encodeURIComponent(slug)}`)
+    if (!m?.titulo) return next()
+    const seo = seoMarcoPioneiro(m)
+    const dona = (m as { atleta?: { slug?: string; nome?: string; nomeSocial?: string | null } | null }).atleta
+    const atleta = dona?.slug
+      ? [{ href: `/atleta/${encodeURIComponent(dona.slug)}`, nome: dona.nomeSocial?.trim() || dona.nome || dona.slug }]
+      : []
+    return paginaComSeo(request, seo, m.titulo, textoPuro(m.descricao) || seo.descricao, atleta)
   }
 
   return next()
