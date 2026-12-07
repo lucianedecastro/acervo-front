@@ -3,6 +3,7 @@ import { Trophy, BookOpen, Scale, Users } from 'lucide-react'
 import SecaoPioneiras from '@/components/SecaoPioneiras'
 import { useEffect } from 'react'
 import AOS from 'aos'
+import AberturaCarmenBrandao from '@/components/AberturaCarmenBrandao'
 
 export default function Home() {
   useEffect(() => {
@@ -18,6 +19,7 @@ export default function Home() {
 
   return (
     <div className="w-full bg-acl-cream">
+      <AberturaCarmenBrandao />
 
       {/* =========================
           HERO
