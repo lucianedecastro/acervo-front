@@ -31,7 +31,17 @@ export type TipoChavePix =
 export interface FotoPerfilPublicaDTO {
   publicId: string
   url: string
+  legenda?: string | null
+  /** Autoria e/ou acervo de origem da imagem */
+  credito?: string | null
+}
+
+/** Legenda e crédito de uma imagem (PATCH .../legenda). Vazio apaga. */
+export interface LegendaCreditoDTO {
+  /** Só para fotos de itens do acervo: qual foto do item */
+  publicId?: string
   legenda?: string
+  credito?: string
 }
 
 /* =====================
@@ -111,11 +121,7 @@ export interface Atleta {
    * NOVO — foto de destaque completa (com legenda)
    * Substitui fotoDestaqueUrl quando disponível
    */
-  fotoDestaque?: {
-    publicId: string
-    url: string
-    legenda?: string
-  } | null
+  fotoDestaque?: FotoPerfilPublicaDTO | null
 
   /**
    * NOVO — foto de perfil pública (avatar)

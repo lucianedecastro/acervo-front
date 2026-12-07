@@ -7,6 +7,8 @@ export interface FotoAcervo {
   urlVisualizacao: string;
   urlAltaResolucao: string;
   legenda: string;
+  /** Crédito da imagem (autoria e/ou acervo de origem) */
+  autorNomePublico?: string;
   nomeArquivo: string;
   destaque: boolean;
 }
@@ -20,6 +22,7 @@ export interface Modalidade {
   fotos: FotoAcervo[];
   fotoDestaquePublicId?: string;
   legendaFotoDestaque?: string;
+  creditoFotoDestaque?: string;
   ativa: boolean;
   criadoEm: string;
   atualizadoEm: string;
@@ -38,7 +41,9 @@ export interface ModalidadeDTO {
   historia?: string;
   pictogramaUrl?: string;
   ativa: boolean;
-  fotos: FotoAcervo[];
+  /** Na edição pode ir sem: a API mantém a galeria salva */
+  fotos?: FotoAcervo[];
   fotoDestaquePublicId: string;
   legendaFotoDestaque?: string;
+  creditoFotoDestaque?: string;
 }

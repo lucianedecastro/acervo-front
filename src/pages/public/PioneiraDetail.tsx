@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import LegendaImagem from "@/components/LegendaImagem"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { ArrowLeft } from "lucide-react"
 import { pioneiraService } from "@/services/pioneiraService"
@@ -61,15 +62,20 @@ export default function PioneiraDetail() {
       {/* Cabeçalho */}
       <section className="py-14 px-6">
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-[2fr_3fr] gap-12 items-center">
-          <div className="bg-white p-2 border border-acl-line">
-            {marco.imagemUrl ? (
-              <img src={marco.imagemUrl} alt={nomeAtleta ?? ""} className="w-full aspect-[4/5] object-contain" />
-            ) : (
-              <div className="w-full aspect-[4/5] bg-acl-line/40 flex items-center justify-center">
-                <span className="text-acl-muted text-xs">Imagem em pesquisa</span>
-              </div>
+          <figure>
+            <div className="bg-white p-2 border border-acl-line">
+              {marco.imagemUrl ? (
+                <img src={marco.imagemUrl} alt={marco.imagemLegenda || nomeAtleta || ""} className="w-full aspect-[4/5] object-contain" />
+              ) : (
+                <div className="w-full aspect-[4/5] bg-acl-line/40 flex items-center justify-center">
+                  <span className="text-acl-muted text-xs">Imagem em pesquisa</span>
+                </div>
+              )}
+            </div>
+            {marco.imagemUrl && (
+              <LegendaImagem legenda={marco.imagemLegenda} credito={marco.imagemCredito} className="mt-2 text-center" />
             )}
-          </div>
+          </figure>
           <div>
             <p className="eyebrow text-acl-gold-text mb-3">
               Pioneira · {marco.dataTexto || marco.ano}

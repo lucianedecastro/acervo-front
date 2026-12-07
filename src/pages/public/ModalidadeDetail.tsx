@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import LegendaImagem from "@/components/LegendaImagem"
 import { useParams, useNavigate, Link } from "react-router-dom"
 import { modalidadeService } from "@/services/modalidadeService"
 import { ModalidadePublicaDTO } from "@/types/modalidade"
@@ -113,11 +114,12 @@ export default function ModalidadeDetail() {
                 className="w-full max-h-[640px] object-contain"
               />
             </div>
-            {(modalidade as any).legendaFotoDestaque && (
-              <p className="mt-3 text-xs text-acl-muted text-center italic">
-                {(modalidade as any).legendaFotoDestaque}
-              </p>
-            )}
+            <LegendaImagem
+              como="div"
+              legenda={modalidade.legendaFotoDestaque}
+              credito={modalidade.creditoFotoDestaque}
+              className="mt-3 text-center"
+            />
           </div>
         </section>
       )}
@@ -205,11 +207,12 @@ export default function ModalidadeDetail() {
                       className="max-w-full max-h-full object-contain"
                     />
                   </div>
-                  {foto.legenda && (
-                    <p className="p-4 text-sm text-acl-ink-soft leading-relaxed">
-                      {foto.legenda}
-                    </p>
-                  )}
+                  <LegendaImagem
+                    como="div"
+                    legenda={foto.legenda}
+                    credito={foto.autorNomePublico}
+                    className="p-4 !text-sm !text-acl-ink-soft"
+                  />
                 </div>
               ))}
             </div>

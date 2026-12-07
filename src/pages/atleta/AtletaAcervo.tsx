@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
+import EditorLegendaFoto from "@/components/EditorLegendaFoto"
 import { itemAcervoService } from "@/services/itemAcervoService"
 import { modalidadeService } from "@/services/modalidadeService"
 import PessoasNaImagemDoItem from "@/components/PessoasNaImagemDoItem"
@@ -68,6 +69,7 @@ export default function AtletaAcervo() {
   // Upload
   const [enviandoFotoId, setEnviandoFotoId] = useState<string | null>(null)
   const [legenda, setLegenda] = useState<Record<string, string>>({})
+  const [credito, setCredito] = useState<Record<string, string>>({})
 
   async function carregar() {
     try {
@@ -137,9 +139,11 @@ export default function AtletaAcervo() {
     try {
       await itemAcervoService.adicionarMinhaFoto(item.id, arquivo, {
         legenda: legenda[item.id]?.trim() || undefined,
+        autorNomePublico: credito[item.id]?.trim() || undefined,
         ehDestaque: !item.fotos || item.fotos.length === 0,
       })
       setLegenda(l => ({ ...l, [item.id]: "" }))
+      setCredito(c => ({ ...c, [item.id]: "" }))
       setAviso("Imagem adicionada.")
       await carregar()
     } catch (err) {
@@ -338,13 +342,42 @@ export default function AtletaAcervo() {
 
                   {rascunho ? (
                     <div className="space-y-3 mt-auto">
-                      <div className="flex flex-col sm:flex-row gap-2">
+                      {qtdFotos > 0 && (
+                        <details className="border border-acl-line rounded-sm bg-white">
+                          <summary className="cursor-pointer px-3 py-2 text-xs text-acl-ink-soft">
+                            Legenda e crédito das imagens ({qtdFotos})
+                          </summary>
+                          <ul className="px-3">
+                            {(item.fotos ?? []).map(f => (
+                              <EditorLegendaFoto
+                                key={f.publicId}
+                                foto={f}
+                                salvar={(dados) => itemAcervoService.atualizarMinhaLegendaFoto(item.id, dados)}
+                                onSalva={(nova) => setItens(lista => lista.map(it => it.id !== item.id ? it : {
+                                  ...it,
+                                  fotos: (it.fotos ?? []).map(x => x.publicId === nova.publicId ? nova : x),
+                                }))}
+                              />
+                            ))}
+                          </ul>
+                        </details>
+                      )}
+                      <div className="flex flex-col gap-2">
                         <input
                           className="border border-acl-line rounded-sm p-2.5 text-sm focus:outline-none focus:border-acl-gold-deep bg-white flex-1 text-sm"
-                          placeholder="Legenda da imagem (opcional)"
+                          placeholder="Legenda da próxima imagem: quem, onde, quando"
                           aria-label={`Legenda da próxima imagem de ${item.titulo}`}
+                          maxLength={600}
                           value={legenda[item.id] ?? ""}
                           onChange={e => setLegenda(l => ({ ...l, [item.id]: e.target.value }))}
+                        />
+                        <input
+                          className="border border-acl-line rounded-sm p-2.5 text-sm focus:outline-none focus:border-acl-gold-deep bg-white flex-1 text-sm"
+                          placeholder="Crédito: quem fez a foto e/ou de que acervo ela vem"
+                          aria-label={`Crédito da próxima imagem de ${item.titulo}`}
+                          maxLength={300}
+                          value={credito[item.id] ?? ""}
+                          onChange={e => setCredito(c => ({ ...c, [item.id]: e.target.value }))}
                         />
                         <label className={`btn-secondary-light text-sm flex items-center justify-center gap-2 cursor-pointer ${enviandoFotoId === item.id ? "opacity-60 pointer-events-none" : ""}`}>
                           <Upload size={14} aria-hidden="true" />

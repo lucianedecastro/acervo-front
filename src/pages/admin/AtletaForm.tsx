@@ -13,6 +13,7 @@ import {
 import { UserPlus, Save, X, Upload } from "lucide-react"
 import RichTextEditor from "@/components/RichTextEditor"
 import SeletorCidadeNatal from "@/components/SeletorCidadeNatal"
+import CamposLegendaCredito from "@/components/CamposLegendaCredito"
 
 export default function AtletaForm() {
   const { id } = useParams<{ id: string }>()
@@ -85,6 +86,12 @@ export default function AtletaForm() {
 
   const [legendaFotoPerfil, setLegendaFotoPerfil] = useState("")
   const [legendaFotoDestaque, setLegendaFotoDestaque] = useState("")
+  const [creditoFotoPerfil, setCreditoFotoPerfil] = useState("")
+  const [creditoFotoDestaque, setCreditoFotoDestaque] = useState("")
+  // Para só gravar legenda/crédito quando algo mudou
+  const [legendasSalvas, setLegendasSalvas] = useState({ perfil: "", destaque: "" })
+  const [temFotoPerfil, setTemFotoPerfil] = useState(false)
+  const [temFotoDestaque, setTemFotoDestaque] = useState(false)
 
   const [fotoPerfilPreview, setFotoPerfilPreview] = useState<string | null>(null)
   const [fotoDestaquePreview, setFotoDestaquePreview] = useState<string | null>(null)
@@ -125,6 +132,22 @@ export default function AtletaForm() {
           setNaturalidade(data.naturalidade ?? null)
           setStatusVerificacao(data.statusVerificacao || "PENDENTE")
           setObservacoesAdmin(data.observacoesAdmin || "")
+
+          const perfil = data.fotoPerfil
+          const destaque = data.fotoDestaque
+          setTemFotoPerfil(Boolean(perfil?.url))
+          setTemFotoDestaque(Boolean(destaque?.url))
+          if (perfil?.url) setFotoPerfilPreview(perfil.url)
+          if (destaque?.url) setFotoDestaquePreview(destaque.url)
+          else if (data.fotoDestaqueUrl) setFotoDestaquePreview(data.fotoDestaqueUrl)
+          setLegendaFotoPerfil(perfil?.legenda || "")
+          setCreditoFotoPerfil(perfil?.credito || "")
+          setLegendaFotoDestaque(destaque?.legenda || "")
+          setCreditoFotoDestaque(destaque?.credito || "")
+          setLegendasSalvas({
+            perfil: `${perfil?.legenda || ""}|${perfil?.credito || ""}`,
+            destaque: `${destaque?.legenda || ""}|${destaque?.credito || ""}`,
+          })
         }
       } finally {
         setLoading(false)
@@ -200,6 +223,22 @@ export default function AtletaForm() {
 
         if (fotoDestaqueFile) {
           await atletaService.uploadFotoDestaque(atletaId, fotoDestaqueFile)
+        }
+
+        // Legenda e crédito: grava quando há foto e (foto nova ou texto alterado)
+        const perfilAtual = `${legendaFotoPerfil.trim()}|${creditoFotoPerfil.trim()}`
+        if ((fotoPerfilFile || temFotoPerfil) && (fotoPerfilFile || perfilAtual !== legendasSalvas.perfil)) {
+          await atletaService.atualizarLegendaFoto(atletaId, "perfil", {
+            legenda: legendaFotoPerfil,
+            credito: creditoFotoPerfil,
+          })
+        }
+        const destaqueAtual = `${legendaFotoDestaque.trim()}|${creditoFotoDestaque.trim()}`
+        if ((fotoDestaqueFile || temFotoDestaque) && (fotoDestaqueFile || destaqueAtual !== legendasSalvas.destaque)) {
+          await atletaService.atualizarLegendaFoto(atletaId, "destaque", {
+            legenda: legendaFotoDestaque,
+            credito: creditoFotoDestaque,
+          })
         }
       }
 
@@ -415,12 +454,14 @@ export default function AtletaForm() {
             />
           </label>
 
-          <input
-            type="text"
-            value={legendaFotoPerfil}
-            onChange={(e) => setLegendaFotoPerfil(e.target.value)}
-            placeholder="Legenda da foto de perfil (opcional)"
-            className="w-full border border-acl-line rounded-sm p-2.5 text-sm focus:outline-none focus:border-acl-gold-deep"
+          <CamposLegendaCredito
+            idBase="foto-perfil"
+            rotulo="foto de perfil"
+            legenda={legendaFotoPerfil}
+            credito={creditoFotoPerfil}
+            onLegenda={setLegendaFotoPerfil}
+            onCredito={setCreditoFotoPerfil}
+            exemploLegenda="Ex.: Aida dos Santos, Jogos Olímpicos de Tóquio, 1964"
           />
         </div>
 
@@ -450,13 +491,18 @@ export default function AtletaForm() {
             />
           </label>
 
-          <input
-            type="text"
-            value={legendaFotoDestaque}
-            onChange={(e) => setLegendaFotoDestaque(e.target.value)}
-            placeholder="Ex: Marta com a taça do Mundial sub-20, 2002"
-            className="w-full border border-acl-line rounded-sm p-2.5 text-sm focus:outline-none focus:border-acl-gold-deep"
+          <CamposLegendaCredito
+            idBase="foto-destaque"
+            rotulo="foto de destaque"
+            legenda={legendaFotoDestaque}
+            credito={creditoFotoDestaque}
+            onLegenda={setLegendaFotoDestaque}
+            onCredito={setCreditoFotoDestaque}
+            exemploLegenda="Ex.: Marta com a taça do Mundial sub-20, 2002"
           />
+          <p className="text-[11px] text-acl-muted">
+            Legenda e crédito aparecem abaixo da foto no perfil público. Ao trocar a foto, confira os dois campos.
+          </p>
         </div>
       </section>
 

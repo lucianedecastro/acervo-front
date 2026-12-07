@@ -8,8 +8,10 @@ import {
   ItemAcervoResponseDTO,
   ItemAcervoCreateDTO,
   MeuItemAcervoDTO,
-  StatusSeloServidor
+  StatusSeloServidor,
+  FotoDTO
 } from "@/types/itemAcervo"
+import type { LegendaCreditoDTO } from "@/types/atleta"
 
 export const itemAcervoService = {
 
@@ -203,6 +205,12 @@ export const itemAcervoService = {
     await api.post(`/acervo/${itemId}/fotos`, formData)
   },
 
+  /** Curadoria: legenda e crédito de uma foto do item (não mexe no selo) */
+  async atualizarLegendaFoto(itemId: string, dados: LegendaCreditoDTO): Promise<FotoDTO> {
+    const response = await api.patch<FotoDTO>(`/acervo/${itemId}/fotos/legenda`, dados)
+    return response.data
+  },
+
   /* ======================
      MEU ACERVO (ATLETA LOGADA)
      ====================== */
@@ -226,11 +234,21 @@ export const itemAcervoService = {
   },
 
   /** Adiciona imagem a um rascunho próprio */
-  async adicionarMinhaFoto(itemId: string, file: File, metadata: { legenda?: string; ehDestaque?: boolean }): Promise<void> {
+  async adicionarMinhaFoto(
+    itemId: string,
+    file: File,
+    metadata: { legenda?: string; autorNomePublico?: string; ehDestaque?: boolean }
+  ): Promise<void> {
     const formData = new FormData()
     formData.append("file", file)
     formData.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }))
     await api.post(`/atletas/me/acervo/${itemId}/fotos`, formData, { timeout: 120000 })
+  },
+
+  /** Legenda e crédito de uma foto de um rascunho próprio */
+  async atualizarMinhaLegendaFoto(itemId: string, dados: LegendaCreditoDTO): Promise<FotoDTO> {
+    const response = await api.patch<FotoDTO>(`/atletas/me/acervo/${itemId}/fotos/legenda`, dados)
+    return response.data
   },
 
   /** Envia o rascunho para a curadoria */

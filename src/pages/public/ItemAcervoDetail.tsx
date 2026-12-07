@@ -6,6 +6,7 @@ import { modalidadeService } from "@/services/modalidadeService"
 import { ArrowLeft, ShieldCheck, Download, Info, Tag } from "lucide-react"
 import { cloudinaryImage } from "@/utils/cloudinary"
 import { protecaoAnticopia } from "@/utils/protecaoImagem"
+import LegendaImagem from "@/components/LegendaImagem"
 import SeloAutenticidade from "@/components/SeloAutenticidade"
 import PedidoLicenciamentoModal from "@/components/PedidoLicenciamentoModal"
 
@@ -16,6 +17,7 @@ export default function ItemAcervoDetail() {
   const [loading, setLoading] = useState(true)
   const [modalidade, setModalidade] = useState<{ nome: string; slug?: string } | null>(null)
   const [pedindo, setPedindo] = useState(false)
+  const [fotoSelecionada, setFotoSelecionada] = useState<string | null>(null)
 
   useEffect(() => {
     async function carregarItem() {
@@ -58,7 +60,13 @@ export default function ItemAcervoDetail() {
    * - Prioriza foto de destaque
    * - Fallback para a primeira foto disponível
    */
-  const fotoObj = item.fotos?.find((f) => f.ehDestaque) || item.fotos?.[0]
+  const fotos = (item.fotos ?? []).filter((f) => f.publicId && f.version)
+  const fotoObj =
+    fotos.find((f) => f.publicId === fotoSelecionada) ||
+    fotos.find((f) => f.ehDestaque) ||
+    fotos[0]
+  // Crédito da foto; sem ele, o crédito autoral do item
+  const creditoFoto = fotoObj?.autorNomePublico || item.creditoAutoral
 
   /**
    * URL protegida com marca d'água:
@@ -99,7 +107,7 @@ export default function ItemAcervoDetail() {
             {fotoPrincipal ? (
               <img
                 src={fotoPrincipal}
-                alt={item.titulo}
+                alt={fotoObj?.legenda || item.titulo}
                 {...protecaoAnticopia}
                 className="img-protegida w-full h-full object-contain pointer-events-none select-none z-10"
                 onError={(e) => {
@@ -121,6 +129,41 @@ export default function ItemAcervoDetail() {
               Visualização pública — original sob licenciamento
             </div>
           </div>
+
+          {fotoObj && (
+            <LegendaImagem
+              como="div"
+              legenda={fotoObj.legenda}
+              credito={creditoFoto}
+              className="!text-sm"
+            />
+          )}
+
+          {fotos.length > 1 && (
+            <ul className="flex flex-wrap gap-2" aria-label="Outras imagens deste item">
+              {fotos.map((f, i) => {
+                const ativa = f.publicId === fotoObj?.publicId
+                return (
+                  <li key={f.publicId}>
+                    <button
+                      type="button"
+                      onClick={() => setFotoSelecionada(f.publicId)}
+                      aria-pressed={ativa}
+                      aria-label={`Ver imagem ${i + 1} de ${fotos.length}${f.legenda ? `: ${f.legenda}` : ""}`}
+                      className={`w-16 h-16 border overflow-hidden bg-white ${ativa ? "border-acl-gold-deep ring-1 ring-acl-gold-deep" : "border-acl-line hover:border-acl-gold-deep"}`}
+                    >
+                      <img
+                        src={cloudinaryImage({ publicId: f.publicId, version: f.version!, contexto: "card-atleta" })}
+                        alt=""
+                        {...protecaoAnticopia}
+                        className="img-protegida w-full h-full object-cover pointer-events-none select-none"
+                      />
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
 
           <p className="text-xs text-acl-muted text-center leading-relaxed">
             Imagem com marca d&apos;água do Acervo. O arquivo original é entregue somente sob licenciamento.<br />

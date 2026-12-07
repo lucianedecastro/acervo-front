@@ -37,6 +37,7 @@ export interface FotoDTO {
   urlVisualizacao?: string
 
   filename: string
+  /** Crédito da imagem (autoria e/ou acervo de origem) */
   autorNomePublico?: string
   licenciamentoPermitido?: boolean
 }

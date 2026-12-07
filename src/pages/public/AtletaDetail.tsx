@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import LegendaImagem from "@/components/LegendaImagem"
 import { useParams, useNavigate, Link } from "react-router-dom"
 import { atletaService } from "@/services/atletaService"
 import { Atleta } from "@/types/atleta"
@@ -104,6 +105,11 @@ export default function AtletaDetail() {
     atleta.fotoPerfil?.url ||
     null
 
+  // Legenda e crédito da mesma foto que aparece
+  const fotoExibida = atleta.fotoDestaqueUrl
+    ? atleta.fotoDestaque ?? null
+    : atleta.fotoPerfil ?? null
+
   return (
     <div className="bg-acl-cream min-h-screen">
       {/* Botão Voltar */}
@@ -133,10 +139,13 @@ export default function AtletaDetail() {
                 </div>
               )}
             </div>
-            {atleta.fotoDestaque?.legenda && (
-              <p className="mt-2 text-xs text-acl-muted text-center italic">
-                {atleta.fotoDestaque.legenda}
-              </p>
+            {imagemPrincipal && (
+              <LegendaImagem
+                como="div"
+                legenda={fotoExibida?.legenda}
+                credito={fotoExibida?.credito}
+                className="mt-2 text-center"
+              />
             )}
           </div>
 

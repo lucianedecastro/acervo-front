@@ -12,6 +12,9 @@ import { seoCarmenLydia } from "@/seo/metadados"
 const IMG = "/carmen-lydia"
 const PAG = `${IMG}/paginas`
 
+/** Crédito das imagens vindas de periódicos digitalizados */
+const CREDITO_HEMEROTECA = "Hemeroteca Digital Brasileira / Fundação Biblioteca Nacional"
+
 /* Tratamento de foto antiga: um leve tom sépia, sem apagar o original */
 const SEPIA = "[filter:sepia(.28)_contrast(1.04)]"
 
@@ -21,13 +24,15 @@ interface FiguraProps {
   largura: number
   altura: number
   legenda: ReactNode
+  /** Autoria e/ou acervo de origem da imagem */
+  credito?: ReactNode
   pagina?: string
   escura?: boolean
   className?: string
   prioridade?: boolean
 }
 
-function Figura({ src, alt, largura, altura, legenda, pagina, escura, className = "", prioridade }: FiguraProps) {
+function Figura({ src, alt, largura, altura, legenda, credito, pagina, escura, className = "", prioridade }: FiguraProps) {
   return (
     <figure className={className}>
       <div
@@ -49,6 +54,13 @@ function Figura({ src, alt, largura, altura, legenda, pagina, escura, className 
         className={`mt-3 text-[0.8rem] leading-relaxed ${escura ? "text-acl-cream/70" : "text-acl-muted"}`}
       >
         {legenda}
+        {credito && (
+          <span className={`block mt-0.5 text-[0.72rem] ${escura ? "text-acl-cream/55" : "text-acl-muted/90"}`}>
+            <span className="sr-only">Crédito da imagem: </span>
+            <span aria-hidden="true">Crédito: </span>
+            {credito}
+          </span>
+        )}
         {pagina && (
           <>
             {" "}
@@ -180,6 +192,11 @@ export default function CarmenLydia() {
             </div>
             <figcaption className="mt-8 md:mt-10 text-[0.8rem] leading-relaxed text-acl-cream/65">
               Em pleno salto, da ponte presidencial do Flamengo. <em>Careta</em>, 5 de fevereiro de 1916.
+              <span className="block mt-0.5 text-[0.72rem] text-acl-cream/50">
+                <span className="sr-only">Crédito da imagem: </span>
+                <span aria-hidden="true">Crédito: </span>
+                {CREDITO_HEMEROTECA}
+              </span>
             </figcaption>
           </figure>
         </div>
@@ -207,6 +224,7 @@ export default function CarmenLydia() {
             largura={534}
             altura={1400}
             legenda={<>“A menina Carmen Lydia, exímia nadadora.” <em>O Tico-Tico</em>, 5 de janeiro de 1916.</>}
+            credito={CREDITO_HEMEROTECA}
             pagina={`${PAG}/1916-01-05-o-tico-tico.webp`}
             className="max-w-[13rem] mx-auto md:mt-16 w-full"
           />
@@ -312,6 +330,7 @@ export default function CarmenLydia() {
               altura={951}
               escura
               legenda={<>E em pleno salto. <em>Careta</em>, 5 de fevereiro de 1916.</>}
+              credito={CREDITO_HEMEROTECA}
               pagina={`${PAG}/1916-02-05-careta.webp`}
               className="mt-12 lg:rotate-[1.5deg]"
             />
@@ -339,6 +358,7 @@ export default function CarmenLydia() {
             largura={900}
             altura={1336}
             legenda={<>Carmen Lydia de maiô. <em>Revista da Semana</em>, 20 de janeiro de 1917.</>}
+            credito={CREDITO_HEMEROTECA}
             pagina={`${PAG}/1917-01-20-revista-da-semana.webp`}
             className="max-w-[16rem] mx-auto w-full md:mt-20"
           />
@@ -372,6 +392,7 @@ export default function CarmenLydia() {
             largura={735}
             altura={1266}
             legenda={<>“Mlle. Carmen Lydia, a formosa nadadora brasileira.” <em>A Faceira</em>, setembro de 1916.</>}
+            credito={CREDITO_HEMEROTECA}
             pagina={`${PAG}/1916-09-01-a-faceira.webp`}
             className="max-w-[16rem] mx-auto w-full order-2 md:order-1"
           />
@@ -423,6 +444,7 @@ export default function CarmenLydia() {
               largura={710}
               altura={1400}
               legenda={<>“A jovem bailarina cuja próxima estreia desperta a curiosidade simpática dos apreciadores das danças estéticas.” <em>Careta</em>, 23 de setembro de 1916.</>}
+              credito={CREDITO_HEMEROTECA}
               pagina={`${PAG}/1916-09-23-careta.webp`}
               className="md:mt-16"
             />
@@ -432,6 +454,7 @@ export default function CarmenLydia() {
               largura={600}
               altura={806}
               legenda={<>Carmen Lydia, bailarina. <em>Fon-Fon</em>, 30 de setembro de 1916.</>}
+              credito={CREDITO_HEMEROTECA}
               pagina={`${PAG}/1916-09-30-fon-fon.webp`}
               className="col-span-2 md:col-span-1 max-w-xs mx-auto md:max-w-none md:mt-6 w-full"
             />
@@ -467,6 +490,7 @@ export default function CarmenLydia() {
               largura={1100}
               altura={997}
               legenda={<>Alunos de Maria Carmen Brandão em apresentação beneficente. Revista <em>Rio</em>, junho de 1949.</>}
+              credito={CREDITO_HEMEROTECA}
               pagina={`${PAG}/1949-06-rio.webp`}
               className="md:mt-20"
             />

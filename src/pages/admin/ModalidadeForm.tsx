@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom"
 import { modalidadeService } from "@/services/modalidadeService"
 import { Modalidade, ModalidadeDTO } from "@/types/modalidade"
 import { Trophy, Save, X, Upload } from "lucide-react"
+import CamposLegendaCredito from "@/components/CamposLegendaCredito"
 import RichTextEditor from "@/components/RichTextEditor"
 
 export default function ModalidadeForm() {
@@ -15,6 +16,7 @@ export default function ModalidadeForm() {
   const [pictogramaUrl, setPictogramaUrl] = useState("")
   const [fotoDestaquePublicId, setFotoDestaquePublicId] = useState("")
   const [legendaFotoDestaque, setLegendaFotoDestaque] = useState("")
+  const [creditoFotoDestaque, setCreditoFotoDestaque] = useState("")
 
   // Uploads (fonte única da verdade)
   const [pictogramaFile, setPictogramaFile] = useState<File | null>(null)
@@ -41,6 +43,7 @@ export default function ModalidadeForm() {
         setPictogramaUrl(data.pictogramaUrl || "")
         setFotoDestaquePublicId(data.fotoDestaquePublicId || "")
         setLegendaFotoDestaque(data.legendaFotoDestaque || "")
+        setCreditoFotoDestaque(data.creditoFotoDestaque || "")
         setAtiva(data.ativa !== false)
       } catch (err) {
         setError("Não foi possível carregar os dados desta modalidade.")
@@ -68,8 +71,10 @@ export default function ModalidadeForm() {
       pictogramaUrl,
       fotoDestaquePublicId,
       legendaFotoDestaque,
+      creditoFotoDestaque,
       ativa,
-      fotos: [],
+      // Na edição não manda a galeria: lista vazia apagaria as fotos já salvas
+      fotos: isEdit ? undefined : [],
     }
 
     try {
@@ -196,19 +201,16 @@ export default function ModalidadeForm() {
             />
           </label>
 
-          {/* Legenda da foto de destaque */}
-          <div>
-            <label htmlFor="campo-6" className="block text-xs text-acl-muted mb-1.5">
-              Legenda da foto de destaque
-            </label>
-            <input id="campo-6"
-              type="text"
-              value={legendaFotoDestaque}
-              onChange={(e) => setLegendaFotoDestaque(e.target.value)}
-              placeholder="Ex: Seleção brasileira feminina de basquete, Pan-Americanos 1971"
-              className="w-full border border-acl-line rounded-sm p-2.5 text-sm focus:outline-none focus:border-acl-gold-deep"
-            />
-          </div>
+          {/* Legenda e crédito da foto de destaque */}
+          <CamposLegendaCredito
+            idBase="modalidade-destaque"
+            rotulo="foto de destaque"
+            legenda={legendaFotoDestaque}
+            credito={creditoFotoDestaque}
+            onLegenda={setLegendaFotoDestaque}
+            onCredito={setCreditoFotoDestaque}
+            exemploLegenda="Ex.: Seleção brasileira feminina de basquete, Pan-Americanos 1971"
+          />
         </div>
 
         {/* História */}

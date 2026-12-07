@@ -9,6 +9,7 @@ import { Atleta } from "@/types/atleta"
 import { Modalidade } from "@/types/modalidade"
 import { ItemAcervoResponseDTO, STATUS_ITEM_LABEL } from "@/types/itemAcervo"
 import { MarcoPioneiroFormDTO, StatusMarco } from "@/types/pioneira"
+import CamposLegendaCredito from "@/components/CamposLegendaCredito"
 import RichTextEditor from "@/components/RichTextEditor"
 
 const inputClass =
@@ -35,6 +36,8 @@ export default function PioneiraForm() {
   const [linkFontePesquisa, setLinkFontePesquisa] = useState("")
   const [status, setStatus] = useState<StatusMarco>("RASCUNHO")
   const [imagemUrl, setImagemUrl] = useState<string | null>(null)
+  const [legendaImagem, setLegendaImagem] = useState("")
+  const [creditoImagem, setCreditoImagem] = useState("")
 
   const [loading, setLoading] = useState(isEdit)
   const [saving, setSaving] = useState(false)
@@ -63,6 +66,8 @@ export default function PioneiraForm() {
         setLinkFontePesquisa(m.linkFontePesquisa || "")
         setStatus(m.status)
         setImagemUrl(m.imagemUrl || null)
+        setLegendaImagem(m.legendaImagem || "")
+        setCreditoImagem(m.creditoImagem || "")
       })
       .catch(() => setError("Não foi possível carregar este marco."))
       .finally(() => setLoading(false))
@@ -97,6 +102,8 @@ export default function PioneiraForm() {
       itensAcervoIds: itensAcervoIds.filter((i) => itensAtleta.some((it) => it.id === i)),
       fontePesquisa: fontePesquisa || undefined,
       linkFontePesquisa: linkFontePesquisa || undefined,
+      legendaImagem: legendaImagem || undefined,
+      creditoImagem: creditoImagem || undefined,
       status,
     }
 
@@ -229,6 +236,22 @@ export default function PioneiraForm() {
             )}
           </fieldset>
         )}
+
+        <fieldset className="pt-4 border-t border-acl-line space-y-2">
+          <legend className={labelClass}>Legenda e crédito da imagem do marco</legend>
+          <CamposLegendaCredito
+            idBase="pio-imagem"
+            rotulo="imagem do marco"
+            legenda={legendaImagem}
+            credito={creditoImagem}
+            onLegenda={setLegendaImagem}
+            onCredito={setCreditoImagem}
+            exemploLegenda="Ex.: Maria Lenk na piscina olímpica de Los Angeles, 1932"
+          />
+          <p className="text-[11px] text-acl-muted">
+            Valem para a imagem própria do marco. Sem imagem própria, o site mostra a legenda e o crédito da foto da atleta.
+          </p>
+        </fieldset>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-acl-line">
           <div>

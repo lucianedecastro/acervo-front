@@ -27,6 +27,12 @@ export interface MarcoPioneiro {
   linkFontePesquisa?: string
   /** Imagem do marco ou, sem ela, a foto da atleta */
   imagemUrl?: string | null
+  /** Legenda e crédito da imagem exibida */
+  imagemLegenda?: string | null
+  imagemCredito?: string | null
+  /** Legenda e crédito gravados no marco (valem para a imagem própria) */
+  legendaImagem?: string | null
+  creditoImagem?: string | null
   status: StatusMarco
   atleta?: AtletaResumo | null
   /** Só no detalhe público: itens do acervo que documentam o marco */
@@ -45,5 +51,7 @@ export interface MarcoPioneiroFormDTO {
   itensAcervoIds?: string[]
   fontePesquisa?: string
   linkFontePesquisa?: string
+  legendaImagem?: string
+  creditoImagem?: string
   status: StatusMarco
 }
