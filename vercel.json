@@ -1,4 +1,8 @@
 {
+  "redirects": [
+    { "source": "/carmen-lydia", "destination": "/carmen-brandao", "permanent": true },
+    { "source": "/carmen-lydia/:caminho*", "destination": "/carmen-brandao/:caminho*", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
   ]

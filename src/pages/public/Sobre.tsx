@@ -9,13 +9,13 @@ export default function Sobre() {
         <div className="max-w-3xl mx-auto text-center">
           <p className="eyebrow text-acl-gold mb-5">Sobre o projeto</p>
           <h1 className="font-serif text-2xl md:text-4xl text-acl-cream leading-tight">
-            Acervo "Carmen Lydia" da Mulher Brasileira no Esporte
+            Acervo "Carmen Brandão" da Mulher Brasileira no Esporte
           </h1>
           <Link
-            to="/carmen-lydia"
+            to="/carmen-brandao"
             className="inline-block mt-6 text-sm text-acl-gold hover:text-acl-cream underline underline-offset-4 transition-colors"
           >
-            Quem foi Carmen Lydia
+            Quem foi Carmen Brandão
           </Link>
         </div>
       </section>
@@ -24,7 +24,7 @@ export default function Sobre() {
       <section className="py-16 px-6">
         <div className="max-w-2xl mx-auto space-y-6">
           <p className="text-acl-ink-soft leading-relaxed">
-            O <span className="text-acl-ink font-medium">Acervo "Carmen Lydia" da Mulher Brasileira no Esporte</span>{" "}
+            O <span className="text-acl-ink font-medium">Acervo "Carmen Brandão" da Mulher Brasileira no Esporte</span>{" "}
             é uma plataforma digital dedicada à preservação, pesquisa e valorização
             dos acervos pessoais de atletas brasileiras, com especial atenção às
             trajetórias pioneiras historicamente invisibilizadas no esporte nacional.
@@ -90,7 +90,7 @@ export default function Sobre() {
           <div className="w-12 h-px bg-acl-gold mb-8" />
 
           <p className="text-acl-cream/70 leading-relaxed mb-5">
-            O Acervo Carmen Lydia da Mulher Brasileira no Esporte está alinhado aos
+            O Acervo Carmen Brandão da Mulher Brasileira no Esporte está alinhado aos
             Objetivos de Desenvolvimento Sustentável (ODS) da Agenda 2030, ao atuar
             diretamente na promoção da igualdade de gênero, na valorização do trabalho
             e da trajetória de mulheres historicamente invisibilizadas, no fortalecimento

@@ -18,7 +18,7 @@ export default function LicencaDownload() {
   const [carregando, setCarregando] = useState(true)
 
   useEffect(() => {
-    document.title = "Download da licença | Acervo Carmen Lydia"
+    document.title = "Download da licença | Acervo Carmen Brandão"
     // Página privada: não deve aparecer em buscadores.
     const meta = document.createElement("meta")
     meta.name = "robots"
@@ -105,7 +105,7 @@ export default function LicencaDownload() {
             <ShieldCheck size={18} className="shrink-0 text-acl-gold-text mt-0.5" aria-hidden="true" />
             <div className="space-y-1">
               <p>
-                Ao publicar, credite: <strong>Acervo Carmen Lydia</strong>. Use a imagem só na finalidade informada no
+                Ao publicar, credite: <strong>Acervo Carmen Brandão</strong>. Use a imagem só na finalidade informada no
                 pedido. Parte do valor pago foi repassada à atleta.
               </p>
               {licenca.blockchainTxId && (

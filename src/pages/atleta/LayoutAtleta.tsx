@@ -70,7 +70,7 @@ export default function LayoutAtleta() {
               onClick={() => navigate("/dashboard/atleta")}
               className="font-serif text-xl md:text-2xl text-acl-ink tracking-tight"
             >
-              Acervo <span className="text-acl-gold-text">Carmen Lydia</span>
+              Acervo <span className="text-acl-gold-text">Carmen Brandão</span>
             </button>
 
             <div className="hidden md:flex items-center gap-1">{links}</div>
@@ -106,7 +106,7 @@ export default function LayoutAtleta() {
         <div className="max-w-6xl mx-auto px-6 md:px-10 py-4">
           <div className="flex flex-col md:flex-row justify-between items-center gap-2 text-xs text-acl-muted">
             <p className="text-center md:text-left">
-              © {new Date().getFullYear()} Acervo Carmen Lydia • Desenvolvido por{" "}
+              © {new Date().getFullYear()} Acervo Carmen Brandão • Desenvolvido por{" "}
               <span className="text-acl-ink-soft">Luciane de Castro</span>
             </p>
             <p className="text-center">

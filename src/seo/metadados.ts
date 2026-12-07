@@ -7,8 +7,8 @@
    ===================================================== */
 
 export const SITE_URL = "https://www.acervodaatletabrasileira.com.br"
-export const NOME_SITE = "Acervo Carmen Lydia"
-export const NOME_COMPLETO = "Acervo Carmen Lydia da Mulher Brasileira no Esporte"
+export const NOME_SITE = "Acervo Carmen Brandão"
+export const NOME_COMPLETO = "Acervo Carmen Brandão da Mulher Brasileira no Esporte"
 export const DESCRICAO_PADRAO =
   "Memória coletiva das mulheres no esporte brasileiro: acervo de pesquisa e banco de imagens que reconhece as atletas como titulares dos seus próprios acervos."
 export const IMAGEM_PADRAO = `${SITE_URL}/og-image.png`
@@ -80,7 +80,7 @@ export function seoPadrao(caminho = "/"): Seo {
     descricao: DESCRICAO_PADRAO,
     url: `${SITE_URL}${caminho}`,
     imagem: IMAGEM_PADRAO,
-    imagemAlt: "Monograma CL do Acervo Carmen Lydia ao lado do nome do acervo.",
+    imagemAlt: "Monograma CB do Acervo Carmen Brandão ao lado do nome do acervo.",
     tipo: "website",
   }
 }
@@ -118,7 +118,7 @@ export function seoAtleta(atleta: AtletaParaSeo, modalidades: string[] = []): Se
     descricao,
     url,
     imagem: foto || IMAGEM_PADRAO,
-    imagemAlt: foto ? `Foto de ${nome}` : "Monograma CL do Acervo Carmen Lydia.",
+    imagemAlt: foto ? `Foto de ${nome}` : "Monograma CB do Acervo Carmen Brandão.",
     tipo: "profile",
     jsonLd: pessoa,
   }
@@ -141,7 +141,7 @@ export function seoModalidade(m: ModalidadeParaSeo): Seo {
     descricao,
     url,
     imagem: foto || IMAGEM_PADRAO,
-    imagemAlt: foto ? `Foto de ${m.nome} no acervo` : "Monograma CL do Acervo Carmen Lydia.",
+    imagemAlt: foto ? `Foto de ${m.nome} no acervo` : "Monograma CB do Acervo Carmen Brandão.",
     tipo: "article",
     jsonLd: {
       "@context": "https://schema.org",
@@ -154,33 +154,33 @@ export function seoModalidade(m: ModalidadeParaSeo): Seo {
   }
 }
 
-export const IMAGEM_CARMEN_LYDIA = `${SITE_URL}/carmen-lydia/og.jpg`
+export const IMAGEM_CARMEN_BRANDAO = `${SITE_URL}/carmen-brandao/og.jpg`
 
-export function seoCarmenLydia(): Seo {
-  const url = `${SITE_URL}/carmen-lydia`
+export function seoCarmenBrandao(): Seo {
+  const url = `${SITE_URL}/carmen-brandao`
   const descricao =
-    "Rio de Janeiro, 1916: Carmen Lydia nadou, saltou e dançou quando ainda não existiam provas femininas. A história da atleta que dá nome ao Acervo."
+    "Rio de Janeiro, 1916: Carmen Brandão, então Carmen Lydia, nadou, saltou e dançou quando ainda não existiam provas femininas. A história da atleta que dá nome ao Acervo."
   return {
-    titulo: `Carmen Lydia, a menina que saltava da ponte | ${NOME_SITE}`,
+    titulo: `Carmen Brandão, a menina que saltava da ponte | ${NOME_SITE}`,
     descricao,
     url,
-    imagem: IMAGEM_CARMEN_LYDIA,
-    imagemAlt: "Carmen Lydia em pleno salto sobre o mar do Rio de Janeiro, em 1916.",
+    imagem: IMAGEM_CARMEN_BRANDAO,
+    imagemAlt: "Carmen Brandão em pleno salto sobre o mar do Rio de Janeiro, em 1916.",
     tipo: "article",
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "Article",
-      headline: "Carmen Lydia, a menina que saltava da ponte",
+      headline: "Carmen Brandão, a menina que saltava da ponte",
       description: descricao,
       url,
-      image: IMAGEM_CARMEN_LYDIA,
+      image: IMAGEM_CARMEN_BRANDAO,
       inLanguage: "pt-BR",
       author: { "@type": "Person", name: "Luciane de Castro" },
       publisher: { "@type": "Organization", name: NOME_COMPLETO, url: SITE_URL },
       about: {
         "@type": "Person",
-        name: "Carmen Lydia",
-        alternateName: "Maria Carmen Brandão",
+        name: "Carmen Brandão",
+        alternateName: ["Carmen Lydia", "Maria Carmen Brandão", "Maria Carmen Lydia Brandão"],
         gender: "Female",
         nationality: { "@type": "Country", name: "Brasil" },
         description: "Nadadora, saltadora e bailarina carioca; fundou o Grupo dos Amphibios em 1916.",
@@ -191,8 +191,8 @@ export function seoCarmenLydia(): Seo {
 }
 
 /** Texto curto para quem abre a página sem JavaScript (robôs) */
-export const TEXTO_CARMEN_LYDIA =
-  "Em janeiro de 1916, por iniciativa de Carmen Lydia, nasceu no Rio de Janeiro o Grupo dos Amphibios, agremiação de moças dedicadas à natação. Carmen venceu os 50 metros na festa inaugural, saltava da ponte presidencial do Flamengo e do Pavilhão de Regatas de Botafogo e foi chamada de \"Kellerman brasileira\". O Flamengo tentou inscrevê-la em provas oficiais, mas a Federação de Remo recusou: não existiam provas femininas. Bailarina, dançou no Theatro Municipal em 1916 e, como Maria Carmen Brandão, formou gerações de bailarinos em São Paulo. Carmen competiu antes mesmo de existir onde competir."
+export const TEXTO_CARMEN_BRANDAO =
+  "Em janeiro de 1916, por iniciativa de Carmen Brandão, então conhecida como Carmen Lydia, nasceu no Rio de Janeiro o Grupo dos Amphibios, agremiação de moças dedicadas à natação. Carmen venceu os 50 metros na festa inaugural, saltava da ponte presidencial do Flamengo e do Pavilhão de Regatas de Botafogo e foi chamada de \"Kellerman brasileira\". O Flamengo tentou inscrevê-la em provas oficiais, mas a Federação de Remo recusou: não existiam provas femininas. Bailarina, dançou no Theatro Municipal em 1916 e, como Maria Carmen Brandão, formou gerações de bailarinos em São Paulo. Carmen competiu antes mesmo de existir onde competir."
 
 function escapar(v: string): string {
   return v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -219,7 +219,7 @@ export function tagsHead(seo: Seo): string {
     meta("name", "twitter:description", seo.descricao),
     meta("name", "twitter:image", seo.imagem),
   ]
-  if (seo.imagem === IMAGEM_PADRAO || seo.imagem === IMAGEM_CARMEN_LYDIA) {
+  if (seo.imagem === IMAGEM_PADRAO || seo.imagem === IMAGEM_CARMEN_BRANDAO) {
     linhas.push(meta("property", "og:image:width", "1200"), meta("property", "og:image:height", "630"))
   }
   if (seo.jsonLd) {
@@ -253,7 +253,7 @@ export const PAGINAS_FIXAS: Record<string, PaginaFixa> = {
   },
   "/sobre": {
     titulo: `Sobre o acervo | ${NOME_SITE}`,
-    h1: 'Acervo "Carmen Lydia" da Mulher Brasileira no Esporte',
+    h1: 'Acervo "Carmen Brandão" da Mulher Brasileira no Esporte',
     descricao:
       "Plataforma digital dedicada à preservação, pesquisa e valorização dos acervos pessoais de atletas brasileiras, com atenção às trajetórias historicamente invisibilizadas.",
   },
@@ -318,7 +318,7 @@ export function seoMarcoPioneiro(m: MarcoParaSeo): Seo {
     descricao,
     url,
     imagem: m.imagemUrl || IMAGEM_PADRAO,
-    imagemAlt: m.imagemUrl ? (nome ? `Foto de ${nome}` : m.titulo) : "Monograma CL do Acervo Carmen Lydia.",
+    imagemAlt: m.imagemUrl ? (nome ? `Foto de ${nome}` : m.titulo) : "Monograma CB do Acervo Carmen Brandão.",
     tipo: "article",
   }
 }

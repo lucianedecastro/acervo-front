@@ -30,7 +30,7 @@ export const relatorioService = {
     const hoje = new Date().toLocaleDateString("sv-SE") // AAAA-MM-DD
     const nome = nomeDoArquivo(
       resposta.headers["content-disposition"] as string | undefined,
-      `${tipo === "panorama" ? "panorama-acervo-carmen-lydia" : "linha-do-tempo-mulher-brasileira-no-esporte"}-${hoje}.${formato}`
+      `${tipo === "panorama" ? "panorama-acervo-carmen-brandao" : "linha-do-tempo-mulher-brasileira-no-esporte"}-${hoje}.${formato}`
     )
     const url = URL.createObjectURL(resposta.data)
     const link = document.createElement("a")

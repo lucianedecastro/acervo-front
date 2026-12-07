@@ -124,7 +124,7 @@ export default function ItemAcervoDetail() {
 
           <p className="text-xs text-acl-muted text-center leading-relaxed">
             Imagem com marca d&apos;água do Acervo. O arquivo original é entregue somente sob licenciamento.<br />
-            Proteção por direitos autorais • Acervo Carmen Lydia
+            Proteção por direitos autorais • Acervo Carmen Brandão
           </p>
         </div>
 
@@ -203,7 +203,7 @@ export default function ItemAcervoDetail() {
             <div className="border border-acl-line p-3 bg-white">
               <span className="block text-[11px] text-acl-muted mb-1">Procedência</span>
               <span className="text-xs text-acl-ink">
-                {item.procedencia || "Acervo Carmen Lydia"}
+                {item.procedencia || "Acervo Carmen Brandão"}
               </span>
             </div>
             <div className="border border-acl-line p-3 bg-white">

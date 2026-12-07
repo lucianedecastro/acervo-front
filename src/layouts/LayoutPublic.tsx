@@ -22,7 +22,7 @@ export default function LayoutPublic() {
     { to: "/atletas", label: "Atletas" },
     { to: "/pioneiras", label: "Pioneiras" },
     { to: "/mapa", label: "Mapa" },
-    { to: "/carmen-lydia", label: "Carmen Lydia" },
+    { to: "/carmen-brandao", label: "Carmen Brandão" },
     { to: "/sobre", label: "Sobre" },
     { to: "/arquitetura", label: "Arquitetura" },
   ]
@@ -35,26 +35,26 @@ export default function LayoutPublic() {
           ========================= */}
       <nav id="menu" aria-label="Menu principal" className="sticky top-0 z-50 bg-acl-cream/95 backdrop-blur-sm border-b border-acl-line">
         <div className="max-w-6xl mx-auto px-6 md:px-10 py-4">
-          <div className="flex justify-between items-center">
+          <div className="flex justify-between items-center gap-6">
 
             {/* Logo */}
             <Link
               to="/"
-              className="flex items-center gap-3 font-serif text-xl md:text-2xl text-acl-ink tracking-tight"
+              className="flex items-center gap-3 font-serif text-xl md:text-2xl xl:text-xl text-acl-ink tracking-tight"
             >
               <LogoMarca className="h-8 md:h-9 w-auto shrink-0" />
-              <span>
-                Acervo <span className="text-acl-gold-text">Carmen Lydia</span>
+              <span className="whitespace-nowrap">
+                Acervo <span className="text-acl-gold-text">Carmen Brandão</span>
               </span>
             </Link>
 
             {/* Menu Desktop */}
-            <div className="hidden md:flex items-center gap-8">
+            <div className="hidden xl:flex items-center gap-6">
               {navLinks.map((link) => (
                 <Link
                   key={link.to}
                   to={link.to}
-                  className="text-sm text-acl-ink-soft hover:text-acl-gold-text transition-colors"
+                  className="text-sm text-acl-ink-soft hover:text-acl-gold-text transition-colors whitespace-nowrap"
                 >
                   {link.label}
                 </Link>
@@ -82,7 +82,7 @@ export default function LayoutPublic() {
             {/* Menu Mobile (Hamburger) */}
             <button
               onClick={toggleMenu}
-              className="md:hidden p-2.5 border border-acl-line rounded-sm text-acl-ink hover:border-acl-gold-deep transition-colors"
+              className="xl:hidden p-2.5 border border-acl-line rounded-sm text-acl-ink hover:border-acl-gold-deep transition-colors"
               aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
               aria-expanded={isMenuOpen}
               aria-controls="menu-mobile"
@@ -93,7 +93,7 @@ export default function LayoutPublic() {
 
           {/* Dropdown Mobile */}
           {isMenuOpen && (
-            <div id="menu-mobile" className="md:hidden mt-4 border border-acl-line rounded-sm bg-acl-cream overflow-hidden">
+            <div id="menu-mobile" className="xl:hidden mt-4 border border-acl-line rounded-sm bg-acl-cream overflow-hidden">
               <div className="flex flex-col">
                 <Link
                   to="/"
@@ -163,7 +163,7 @@ export default function LayoutPublic() {
               <p className="flex items-center gap-3 font-serif text-xl mb-3">
                 <LogoMarca className="h-8 w-auto shrink-0" fundo="escuro" />
                 <span>
-                  Acervo <span className="text-acl-gold">Carmen Lydia</span>
+                  Acervo <span className="text-acl-gold">Carmen Brandão</span>
                 </span>
               </p>
               <p className="text-sm text-acl-cream/70 leading-relaxed">
@@ -216,7 +216,7 @@ export default function LayoutPublic() {
           {/* Linha divisória + Copyright */}
           <div className="border-t border-acl-ink-soft pt-6 text-center">
             <p className="text-xs text-acl-cream/50">
-              © {new Date().getFullYear()} Acervo Carmen Lydia. Todos os direitos reservados.
+              © {new Date().getFullYear()} Acervo Carmen Brandão. Todos os direitos reservados.
             </p>
           </div>
         </div>

@@ -9,7 +9,7 @@
 
    1. /sitemap.xml é gerado na hora a partir da API pública;
    2. robôs que abrem /atleta/:slug, /modalidades/:slug,
-      /pioneiras/:id ou /carmen-lydia recebem o index.html já
+      /pioneiras/:id ou /carmen-brandao recebem o index.html já
       com título, descrição, endereço canônico, prévia, ficha
       estruturada (JSON-LD) e o texto da página;
    3. robôs que abrem as páginas fixas (início, sobre, atletas,
@@ -28,12 +28,12 @@ import {
   ModalidadeParaSeo,
   seoAtleta,
   seoModalidade,
-  seoCarmenLydia,
+  seoCarmenBrandao,
   seoPaginaFixa,
   seoMarcoPioneiro,
   MarcoParaSeo,
   PAGINAS_FIXAS,
-  TEXTO_CARMEN_LYDIA,
+  TEXTO_CARMEN_BRANDAO,
   tagsHead,
   textoPuro,
 } from "./src/seo/metadados"
@@ -49,7 +49,7 @@ export const config = {
     "/mapa",
     "/arquitetura",
     "/acessibilidade",
-    "/carmen-lydia",
+    "/carmen-brandao",
     "/atleta/:slug",
     "/modalidades/:slug",
     "/pioneiras/:id",
@@ -138,7 +138,7 @@ async function linksDaPagina(caminho: string): Promise<{ href: string; nome: str
     { href: "/modalidades", nome: "Modalidades" },
     { href: "/pioneiras", nome: "Pioneiras" },
     { href: "/mapa", nome: "Mapa das atletas" },
-    { href: "/carmen-lydia", nome: "Quem foi Carmen Lydia" },
+    { href: "/carmen-brandao", nome: "Quem foi Carmen Brandão" },
     { href: "/sobre", nome: "Sobre o acervo" },
   ]
 }
@@ -150,7 +150,7 @@ async function sitemap(): Promise<Response> {
     buscarJson<{ id?: string }[]>("/pioneiras", 20000),
   ])
 
-  const caminhos = [...Object.keys(PAGINAS_FIXAS), "/carmen-lydia"]
+  const caminhos = [...Object.keys(PAGINAS_FIXAS), "/carmen-brandao"]
   for (const a of atletas || []) if (a.slug) caminhos.push(`/atleta/${encodeURIComponent(a.slug)}`)
   for (const m of modalidades || []) if (m.slug) caminhos.push(`/modalidades/${encodeURIComponent(m.slug)}`)
   for (const p of marcos || []) if (p.id) caminhos.push(`/pioneiras/${encodeURIComponent(p.id)}`)
@@ -184,8 +184,8 @@ export default async function middleware(request: Request) {
     return paginaComSeo(request, fixa, PAGINAS_FIXAS[caminho].h1, fixa.descricao, await linksDaPagina(caminho))
   }
 
-  if (caminho === "/carmen-lydia") {
-    return paginaComSeo(request, seoCarmenLydia(), "Carmen Lydia, a menina que saltava da ponte", TEXTO_CARMEN_LYDIA)
+  if (caminho === "/carmen-brandao") {
+    return paginaComSeo(request, seoCarmenBrandao(), "Carmen Brandão, a menina que saltava da ponte", TEXTO_CARMEN_BRANDAO)
   }
 
   const [, rota, slug] = url.pathname.split("/")

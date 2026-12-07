@@ -192,7 +192,7 @@ export default function Arquitetura() {
             Arquitetura da plataforma
           </h1>
           <p className="text-acl-cream/75 leading-relaxed max-w-2xl text-[1.05rem]">
-            O Acervo "Carmen Lydia" da Mulher Brasileira no Esporte foi construído como um sistema completo, com
+            O Acervo "Carmen Brandão" da Mulher Brasileira no Esporte foi construído como um sistema completo, com
             interface pública, área da atleta, curadoria, gestão de direitos e selo de integridade em blockchain.
             Cada escolha técnica serve à mesma ideia: a memória é das atletas, e precisa ser confiável.
           </p>

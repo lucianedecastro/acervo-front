@@ -20,7 +20,7 @@ import LayoutAtleta from "@/pages/atleta/LayoutAtleta"
    ====================== */
 import Home from "@/pages/public/Home"
 import Sobre from "@/pages/public/Sobre"
-import CarmenLydia from "@/pages/public/CarmenLydia"
+import CarmenBrandao from "@/pages/public/CarmenBrandao"
 import Arquitetura from "@/pages/public/Arquitetura"
 import ModalidadesList from "@/pages/public/ModalidadesList"
 import ModalidadeDetail from "@/pages/public/ModalidadeDetail"
@@ -90,7 +90,9 @@ export function AppRoutes() {
       <Route element={<LayoutPublic />}>
         <Route path="/" element={<Home />} />
         <Route path="/sobre" element={<Sobre />} />
-        <Route path="/carmen-lydia" element={<CarmenLydia />} />
+        <Route path="/carmen-brandao" element={<CarmenBrandao />} />
+        {/* Endereço antigo da homenagem (antes de 2026-12) */}
+        <Route path="/carmen-lydia" element={<Navigate to="/carmen-brandao" replace />} />
         <Route path="/acessibilidade" element={<Acessibilidade />} />
         <Route path="/arquitetura" element={<Arquitetura />} />
 

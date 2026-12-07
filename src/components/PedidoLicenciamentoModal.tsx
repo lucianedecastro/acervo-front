@@ -183,7 +183,7 @@ export default function PedidoLicenciamentoModal({ itemId, itemTitulo, onFechar 
                 className="mt-0.5" />
               <span>
                 Declaro que as informações são verdadeiras e que vou usar a imagem só na finalidade descrita,
-                creditando o Acervo Carmen Lydia. Parte do valor pago vai para a atleta.
+                creditando o Acervo Carmen Brandão. Parte do valor pago vai para a atleta.
               </span>
             </label>
 

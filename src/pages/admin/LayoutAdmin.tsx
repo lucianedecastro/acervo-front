@@ -128,7 +128,7 @@ export default function LayoutAdmin() {
               <span>
                 Admin
                 <br />
-                <span className="text-acl-gold-text text-base">Acervo Carmen Lydia</span>
+                <span className="text-acl-gold-text text-base">Acervo Carmen Brandão</span>
               </span>
             </button>
           )}
@@ -286,7 +286,7 @@ export default function LayoutAdmin() {
           <div className="px-4 md:px-6 py-3">
             <div className="flex flex-col md:flex-row justify-between items-center gap-2 text-xs text-acl-muted">
               <p className="text-center md:text-left">
-                © 2026 Acervo Carmen Lydia • Desenvolvido por{" "}
+                © 2026 Acervo Carmen Brandão • Desenvolvido por{" "}
                 <span className="text-acl-ink-soft">Luciane de Castro</span>
               </p>
               <p className="text-center">

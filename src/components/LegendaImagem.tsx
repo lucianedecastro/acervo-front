@@ -10,7 +10,7 @@ import { ReactNode } from "react"
 interface Props {
   legenda?: ReactNode
   credito?: ReactNode
-  /** Fundo escuro (página da Carmen Lydia, capas) */
+  /** Fundo escuro (página da Carmen Brandão, capas) */
   escura?: boolean
   /** "figcaption" quando estiver dentro de um <figure> */
   como?: "figcaption" | "div"

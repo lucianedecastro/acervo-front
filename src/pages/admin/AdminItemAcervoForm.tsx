@@ -121,7 +121,7 @@ export default function AdminItemAcervoForm() {
       modalidadeId,
       atletasIds,
       fotos: [], // Fotos são adicionadas na etapa seguinte / endpoint próprio
-      curadorResponsavel: "Curadoria Acervo Carmen Lydia"
+      curadorResponsavel: "Curadoria Acervo Carmen Brandão"
     };
 
     try {

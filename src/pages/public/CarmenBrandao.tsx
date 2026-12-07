@@ -1,5 +1,5 @@
 /* =====================================================
-   HOMENAGEM — CARMEN LYDIA
+   HOMENAGEM — CARMEN BRANDÃO
    A atleta que dá nome ao Acervo. Texto e imagens a partir
    da pesquisa de Luciane de Castro (Ludopédio, 2020) e dos
    recortes da Hemeroteca Digital Brasileira (FBN).
@@ -7,9 +7,9 @@
 
 import { ReactNode } from "react"
 import { useSeo } from "@/seo/useSeo"
-import { seoCarmenLydia } from "@/seo/metadados"
+import { seoCarmenBrandao } from "@/seo/metadados"
 
-const IMG = "/carmen-lydia"
+const IMG = "/carmen-brandao"
 const PAG = `${IMG}/paginas`
 
 /* Tratamento de foto antiga: um leve tom sépia, sem apagar o original */
@@ -121,8 +121,8 @@ const RECORTES = [
 
 const LINK_EXTERNO = "group block h-full bg-white border border-acl-line p-6 hover:border-acl-gold-deep transition-colors"
 
-export default function CarmenLydia() {
-  useSeo(seoCarmenLydia())
+export default function CarmenBrandao() {
+  useSeo(seoCarmenBrandao())
 
   return (
     <article className="bg-acl-cream -mb-16">
@@ -142,7 +142,7 @@ export default function CarmenLydia() {
             <h1 className="!text-acl-cream !font-medium !leading-[0.95] text-[3.4rem] sm:text-[4.5rem] lg:text-[5.75rem] tracking-tight">
               Carmen
               <br />
-              Lydia
+              Brandão
             </h1>
             <div className="w-16 h-px bg-acl-gold my-8" />
             <p className="font-serif italic text-acl-gold text-2xl md:text-[1.75rem] leading-snug">
@@ -150,7 +150,7 @@ export default function CarmenLydia() {
             </p>
             <p className="mt-6 text-acl-cream/75 leading-relaxed max-w-md">
               Rio de Janeiro, 1916. Ela nadou, saltou e dançou quando ainda não existiam provas femininas
-              para disputar. Este Acervo leva o seu nome.
+              para disputar. Nas revistas da época, era Carmen Lydia. Este Acervo leva o seu nome.
             </p>
             <a
               href="#capitulo-1"
@@ -170,7 +170,7 @@ export default function CarmenLydia() {
               <div className="relative p-2.5 sm:p-3 bg-[#1f1813] border border-white/10 shadow-[0_30px_60px_-30px_rgba(0,0,0,.9)]">
                 <img
                   src={`${IMG}/salto.webp`}
-                  alt="Fotografia antiga em preto e branco: Carmen Lydia em pleno salto, com o corpo estendido no ar, sobre o mar da baía de Guanabara, ao lado de uma plataforma de madeira. Ao fundo, o Pão de Açúcar."
+                  alt="Fotografia antiga em preto e branco: Carmen Brandão em pleno salto, com o corpo estendido no ar, sobre o mar da baía de Guanabara, ao lado de uma plataforma de madeira. Ao fundo, o Pão de Açúcar."
                   width={803}
                   height={951}
                   fetchPriority="high"
@@ -192,8 +192,8 @@ export default function CarmenLydia() {
             <Capitulo numero="I" titulo="Uma menina na água" />
             <p className={`${P} first-letter:font-serif first-letter:text-[4.6rem] first-letter:leading-[0.8] first-letter:float-left first-letter:mr-3 first-letter:mt-2 first-letter:text-acl-gold-deep`}>
               No verão de 1916, as revistas ilustradas do Rio de Janeiro começaram a publicar o retrato de uma
-              menina de maiô escuro, de pé na ponta de uma plataforma de madeira sobre o mar. Chamava-se Carmen
-              Lydia e ainda era uma adolescente. <em>O Tico-Tico</em> a apresentou assim:{" "}
+              menina de maiô escuro, de pé na ponta de uma plataforma de madeira sobre o mar. Chamava-se Carmen,
+              assinava Carmen Lydia e ainda era uma adolescente. <em>O Tico-Tico</em> a apresentou assim:{" "}
               <Cit>a menina Carmen Lydia, exímia nadadora</Cit>.
             </p>
             <p className={`${P} mt-6`}>
@@ -203,7 +203,7 @@ export default function CarmenLydia() {
           </div>
           <Figura
             src={`${IMG}/tico-tico.webp`}
-            alt="Ilustração de revista: Carmen Lydia de pé, de maiô escuro, numa plataforma à beira-mar."
+            alt="Ilustração de revista: Carmen Brandão de pé, de maiô escuro, numa plataforma à beira-mar."
             largura={534}
             altura={1400}
             legenda={<>“A menina Carmen Lydia, exímia nadadora.” <em>O Tico-Tico</em>, 5 de janeiro de 1916.</>}
@@ -298,7 +298,7 @@ export default function CarmenLydia() {
           <div className="grid grid-cols-2 gap-5 sm:gap-8 items-start">
             <Figura
               src={`${IMG}/na-ponte.webp`}
-              alt="Fotografia antiga: Carmen Lydia, de maiô, de pé numa plataforma de madeira sobre o mar, segurando as grades com os dois braços."
+              alt="Fotografia antiga: Carmen Brandão, de maiô, de pé numa plataforma de madeira sobre o mar, segurando as grades com os dois braços."
               largura={811}
               altura={1018}
               escura
@@ -307,7 +307,7 @@ export default function CarmenLydia() {
             />
             <Figura
               src={`${IMG}/salto.webp`}
-              alt="Fotografia antiga: Carmen Lydia em pleno salto sobre o mar, com o Pão de Açúcar ao fundo."
+              alt="Fotografia antiga: Carmen Brandão em pleno salto sobre o mar, com o Pão de Açúcar ao fundo."
               largura={803}
               altura={951}
               escura
@@ -335,10 +335,10 @@ export default function CarmenLydia() {
           </div>
           <Figura
             src={`${IMG}/maillot.webp`}
-            alt="Fotografia antiga em moldura oval: Carmen Lydia sentada, de maiô escuro, à beira da água."
+            alt="Fotografia antiga em moldura oval: Carmen Brandão sentada, de maiô escuro, à beira da água."
             largura={900}
             altura={1336}
-            legenda={<>Carmen Lydia de maiô. <em>Revista da Semana</em>, 20 de janeiro de 1917.</>}
+            legenda={<>Carmen de maiô. <em>Revista da Semana</em>, 20 de janeiro de 1917.</>}
             pagina={`${PAG}/1917-01-20-revista-da-semana.webp`}
             className="max-w-[16rem] mx-auto w-full md:mt-20"
           />
@@ -346,7 +346,7 @@ export default function CarmenLydia() {
       </section>
 
       {/* Citação */}
-      <section className="mb-0 px-6 py-20 md:py-28" aria-label="Citação de Carmen Lydia">
+      <section className="mb-0 px-6 py-20 md:py-28" aria-label="Citação de Carmen Brandão">
         <figure className="max-w-4xl mx-auto text-center">
           <span aria-hidden="true" className="block font-serif text-acl-gold text-[6rem] md:text-[8rem] leading-[0.5] h-12 md:h-16">
             “
@@ -368,7 +368,7 @@ export default function CarmenLydia() {
         <div className="max-w-5xl mx-auto grid md:grid-cols-[16rem_1fr] lg:grid-cols-[18rem_1fr] gap-12 md:gap-16 items-center">
           <Figura
             src={`${IMG}/faceira.webp`}
-            alt="Ilustração de revista: Carmen Lydia de pé, de maiô, à beira-mar, com um veleiro ao fundo."
+            alt="Ilustração de revista: Carmen Brandão de pé, de maiô, à beira-mar, com um veleiro ao fundo."
             largura={735}
             altura={1266}
             legenda={<>“Mlle. Carmen Lydia, a formosa nadadora brasileira.” <em>A Faceira</em>, setembro de 1916.</>}
@@ -412,14 +412,14 @@ export default function CarmenLydia() {
           <div className="mt-14 grid grid-cols-2 md:grid-cols-3 gap-5 sm:gap-8 items-start">
             <Figura
               src={`${IMG}/bailarina-1.webp`}
-              alt="Fotografia antiga: Carmen Lydia de tutu branco, na ponta dos pés, segurando a saia aberta."
+              alt="Fotografia antiga: Carmen Brandão de tutu branco, na ponta dos pés, segurando a saia aberta."
               largura={710}
               altura={1400}
               legenda="De tutu."
             />
             <Figura
               src={`${IMG}/bailarina-2.webp`}
-              alt="Fotografia antiga: Carmen Lydia em figurino oriental, com colares e saia de franjas, numa pose de dança."
+              alt="Fotografia antiga: Carmen Brandão em figurino oriental, com colares e saia de franjas, numa pose de dança."
               largura={710}
               altura={1400}
               legenda={<>“A jovem bailarina cuja próxima estreia desperta a curiosidade simpática dos apreciadores das danças estéticas.” <em>Careta</em>, 23 de setembro de 1916.</>}
@@ -428,10 +428,10 @@ export default function CarmenLydia() {
             />
             <Figura
               src={`${IMG}/bailarina-fonfon.webp`}
-              alt="Fotografia antiga: Carmen Lydia dançando, de vestido leve, com uma perna erguida e o braço estendido."
+              alt="Fotografia antiga: Carmen Brandão dançando, de vestido leve, com uma perna erguida e o braço estendido."
               largura={600}
               altura={806}
-              legenda={<>Carmen Lydia, bailarina. <em>Fon-Fon</em>, 30 de setembro de 1916.</>}
+              legenda={<>Carmen, bailarina. <em>Fon-Fon</em>, 30 de setembro de 1916.</>}
               pagina={`${PAG}/1916-09-30-fon-fon.webp`}
               className="col-span-2 md:col-span-1 max-w-xs mx-auto md:max-w-none md:mt-6 w-full"
             />
@@ -445,7 +445,7 @@ export default function CarmenLydia() {
           <div className="max-w-2xl">
             <Capitulo numero="VI" titulo="Maria Carmen Brandão, formadora de bailarinas" />
             <p className={P}>
-              Em 1920, Carmen Lydia se casou em São Paulo e passou a assinar Maria Carmen Brandão. Com esse nome,
+              Em 1920, Carmen se casou em São Paulo e passou a assinar Maria Carmen Brandão. Com esse nome,
               dedicou a vida à dança e à formação de novas gerações. Diretora e coreógrafa do Original Ballet
               Mímica Infantil e Juvenil, que em 1948 completou dez anos, levou crianças ao palco e ao picadeiro,
               como num espetáculo de 1949 em benefício da Cruz Vermelha, em São Paulo. Em 1955 lançou o Teatro
@@ -506,7 +506,7 @@ export default function CarmenLydia() {
             <h2 className="!text-acl-cream">Por que este Acervo leva o seu nome</h2>
             <div className="w-12 h-px bg-acl-gold mt-5 mb-8" />
             <p className="text-acl-cream/80 leading-[1.85] text-[1.05rem]">
-              Carmen Lydia não tem medalha olímpica nem recorde homologado. Competiu quando ainda não existiam
+              Carmen Brandão não tem medalha olímpica nem recorde homologado. Competiu quando ainda não existiam
               provas femininas, saltou quando a polícia preferia que ela ficasse na areia e respondeu às críticas
               defendendo o direito de mover o próprio corpo.
             </p>
@@ -515,7 +515,7 @@ export default function CarmenLydia() {
               reencontrada na pesquisa sobre a natação feminina da década de 1910 que deu origem a este Acervo.
             </p>
             <p className="text-acl-cream/80 leading-[1.85] text-[1.05rem] mt-6">
-              Ela é o símbolo do que o Acervo Carmen Lydia procura: mulheres que abriram caminho no esporte
+              Ela é o símbolo do que o Acervo Carmen Brandão procura: mulheres que abriram caminho no esporte
               brasileiro e que a história quase esqueceu. Toda atleta que competiu faz parte desta história.
             </p>
             <p className="font-serif italic text-acl-gold text-2xl md:text-[2rem] leading-snug mt-4">
@@ -524,11 +524,11 @@ export default function CarmenLydia() {
           </div>
           <Figura
             src={`${IMG}/deitada-na-ponte.webp`}
-            alt="Fotografia antiga: Carmen Lydia, de maiô, deitada sobre as tábuas de uma ponte à beira-mar, apoiada nos cotovelos."
+            alt="Fotografia antiga: Carmen Brandão, de maiô, deitada sobre as tábuas de uma ponte à beira-mar, apoiada nos cotovelos."
             largura={734}
             altura={344}
             escura
-            legenda="Carmen Lydia na ponte do Catete, Rio de Janeiro, c. 1916."
+            legenda="Carmen na ponte do Catete, Rio de Janeiro, c. 1916."
             className="max-w-md mx-auto w-full"
           />
         </div>
@@ -542,7 +542,7 @@ export default function CarmenLydia() {
 
           <ul className="grid md:grid-cols-3 gap-5">
             <li className="md:col-span-1">
-              <a href="https://ludopedio.org.br/arquibancada/carmen-lydia/" target="_blank" rel="noopener noreferrer" className={LINK_EXTERNO}>
+              <a href="https://ludopedio.org.br/arquibancada/carmen-brandao/" target="_blank" rel="noopener noreferrer" className={LINK_EXTERNO}>
                 <p className="eyebrow text-acl-gold-text">Artigo · Ludopédio, 2020</p>
                 <p className="font-serif text-xl text-acl-ink mt-3 leading-snug group-hover:text-acl-gold-text transition-colors">
                   Carmen Lydia: impressões de uma história de esportes, artes e resistência através do século XX
@@ -579,7 +579,7 @@ export default function CarmenLydia() {
           <h2 id="titulo-recortes">As páginas originais</h2>
           <div className="w-12 h-px bg-acl-gold-deep mt-5 mb-4" />
           <p className="text-acl-ink-soft max-w-2xl mb-10">
-            As revistas em que Carmen Lydia apareceu, como foram impressas. Toque numa página para vê-la inteira.
+            As revistas em que Carmen apareceu, como foram impressas. Toque numa página para vê-la inteira.
           </p>
 
           <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-8">
