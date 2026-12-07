@@ -69,6 +69,10 @@ export default function AtletaPerfil() {
     )
   }
 
+  // Meu Perfil mostra a foto de perfil; sem ela, a de destaque (novo campo ou legado)
+  const fotoPerfilUrl =
+    atleta.fotoPerfil?.url || atleta.fotoDestaque?.url || atleta.fotoDestaqueUrl || null
+
   return (
     <div className="space-y-6 sm:space-y-8">
       {/* Header com botão voltar */}
@@ -92,9 +96,9 @@ export default function AtletaPerfil() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
             {/* Foto */}
             <div className="flex justify-center lg:justify-start">
-              {atleta.fotoDestaqueUrl ? (
+              {fotoPerfilUrl ? (
                 <img
-                  src={atleta.fotoDestaqueUrl}
+                  src={fotoPerfilUrl}
                   alt={atleta.nome}
                   className="w-48 h-48 sm:w-64 sm:h-64 object-cover border border-acl-line rounded"
                 />
