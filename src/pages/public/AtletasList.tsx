@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { fotoExibidaDaAtleta } from "@/utils/fotoAtleta"
 import { useNavigate } from "react-router-dom"
 import { atletaService } from "@/services/atletaService"
 import { Atleta } from "@/types/atleta"
@@ -81,10 +82,8 @@ export default function AtletasList() {
                  * 2. Foto de perfil (fallback)
                  * 3. Placeholder
                  */
-                const imagemUrl =
-                  atleta.fotoDestaqueUrl ||
-                  atleta.fotoPerfil?.url ||
-                  null
+                const foto = fotoExibidaDaAtleta(atleta)
+                const imagemUrl = foto.url
 
                 return (
                   <article
@@ -113,6 +112,13 @@ export default function AtletasList() {
                       <h2 className="font-serif text-lg text-acl-ink mt-1">
                         {atleta.nome}
                       </h2>
+                      {foto.credito && (
+                      <p className="text-[10px] text-acl-muted mt-1.5 leading-snug">
+                        <span className="sr-only">Crédito da imagem: </span>
+                        <span aria-hidden="true">Crédito: </span>
+                        {foto.credito}
+                      </p>
+                    )}
                     </div>
                   </article>
                 )
