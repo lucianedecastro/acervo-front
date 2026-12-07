@@ -1,6 +1,7 @@
 import { useEditor, EditorContent } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 import Link from "@tiptap/extension-link"
+import Youtube from "@tiptap/extension-youtube"
 import { useEffect } from "react"
 import {
   Bold,
@@ -13,6 +14,7 @@ import {
   Heading3,
   Undo,
   Redo,
+  Youtube as YoutubeIcon,
 } from "lucide-react"
 
 interface RichTextEditorProps {
@@ -41,6 +43,15 @@ export default function RichTextEditor({
           rel: "noopener noreferrer",
           target: "_blank",
         },
+      }),
+      // Colar um link do YouTube sozinho numa linha vira o vídeo incorporado.
+      // youtube-nocookie: o YouTube não grava cookies de quem só abre a página.
+      Youtube.configure({
+        nocookie: true,
+        controls: true,
+        addPasteHandler: true,
+        width: 640,
+        height: 360,
       }),
     ],
     content: value || "",
@@ -75,6 +86,13 @@ export default function RichTextEditor({
       .extendMarkRange("link")
       .setLink({ href: url })
       .run()
+  }
+
+  function handleVideo() {
+    const url = window.prompt("Link do vídeo do YouTube:")
+    if (!url) return
+    const ok = editor?.chain().focus().setYoutubeVideo({ src: url.trim() }).run()
+    if (!ok) alert("Não reconheci esse link. Use um link do YouTube (youtube.com ou youtu.be).")
   }
 
   const btnClass = (active: boolean) =>
@@ -154,6 +172,15 @@ export default function RichTextEditor({
           title="Inserir link"
         >
           <LinkIcon size={15} />
+        </button>
+
+        <button
+          type="button"
+          onClick={handleVideo}
+          className={btnClass(editor.isActive("youtube"))}
+          title="Inserir vídeo do YouTube (ou cole o link numa linha vazia)"
+        >
+          <YoutubeIcon size={15} />
         </button>
 
         <span className="w-px bg-acl-line mx-1 self-stretch" />
@@ -254,6 +281,18 @@ export default function RichTextEditor({
         .ProseMirror em {
           font-style: italic;
           color: #5C5142;
+        }
+        .ProseMirror div[data-youtube-video] {
+          margin: 1rem 0;
+        }
+        .ProseMirror div[data-youtube-video] iframe {
+          width: 100%;
+          max-width: 640px;
+          height: auto;
+          aspect-ratio: 16 / 9;
+        }
+        .ProseMirror div[data-youtube-video].ProseMirror-selectednode iframe {
+          outline: 2px solid #C9A227;
         }
         .ProseMirror:focus {
           outline: none;
