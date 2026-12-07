@@ -223,6 +223,16 @@ a {
 /* =========================
    ANIMAÇÕES CUSTOMIZADAS
    ========================= */
+@keyframes abertura-entrada {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes fade-pulse {
 
   0%,
