@@ -20,6 +20,7 @@ export interface Modalidade {
   fotos: FotoAcervo[];
   fotoDestaquePublicId?: string;
   legendaFotoDestaque?: string;
+  creditoFotoDestaque?: string;
   ativa: boolean;
   criadoEm: string;
   atualizadoEm: string;
@@ -41,4 +42,5 @@ export interface ModalidadeDTO {
   fotos: FotoAcervo[];
   fotoDestaquePublicId: string;
   legendaFotoDestaque?: string;
+  creditoFotoDestaque?: string;
 }

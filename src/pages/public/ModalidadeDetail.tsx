@@ -7,6 +7,7 @@ import { atletaService } from "@/services/atletaService"
 import { Atleta } from "@/types/atleta"
 import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
 import CardItemAcervo from "@/components/CardItemAcervo"
+import LegendaImagem from "@/components/LegendaImagem"
 import { htmlSeguro } from "@/utils/html"
 import { navegarLinksInternos } from "@/utils/linksInternos"
 import { ArrowLeft } from "lucide-react"
@@ -113,11 +114,12 @@ export default function ModalidadeDetail() {
                 className="w-full max-h-[640px] object-contain"
               />
             </div>
-            {(modalidade as any).legendaFotoDestaque && (
-              <p className="mt-3 text-xs text-acl-muted text-center italic">
-                {(modalidade as any).legendaFotoDestaque}
-              </p>
-            )}
+            <LegendaImagem
+              como="div"
+              legenda={modalidade.legendaFotoDestaque}
+              credito={modalidade.creditoFotoDestaque}
+              className="mt-3 text-center"
+            />
           </div>
         </section>
       )}
