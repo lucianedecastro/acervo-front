@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { atletaService } from "@/services/atletaService"
 import { Atleta } from "@/types/atleta"
+import { fotoExibidaDaAtleta } from "@/utils/fotoAtleta"
 
 /* =====================================================
    SEÇÃO PIONEIRAS
@@ -17,7 +18,8 @@ interface SecaoPioneirasProps {
 }
 
 export function CardPioneira({ atleta }: { atleta: Atleta }) {
-  const imagem = atleta.fotoDestaqueUrl || atleta.fotoPerfil?.url || null
+  const foto = fotoExibidaDaAtleta(atleta)
+  const imagem = foto.url
   return (
     <Link
       to={`/atleta/${atleta.slug}`}
@@ -42,6 +44,13 @@ export function CardPioneira({ atleta }: { atleta: Atleta }) {
         <h3 className="font-serif text-base text-acl-ink group-hover:text-acl-gold-text transition-colors leading-snug">
           {atleta.nomeSocial || atleta.nome}
         </h3>
+        {foto.credito && (
+          <p className="text-[10px] text-acl-muted mt-1.5 leading-snug">
+            <span className="sr-only">Crédito da imagem: </span>
+            <span aria-hidden="true">Crédito: </span>
+            {foto.credito}
+          </p>
+        )}
       </div>
     </Link>
   )

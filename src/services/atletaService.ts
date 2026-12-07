@@ -10,6 +10,7 @@ import {
   AtletaRegistroDTO,
   AtletaAutoAtualizacaoDTO,
   AtletaMapaDTO,
+  LegendaCreditoDTO,
   DashboardAtletaDTO,
 } from "@/types/atleta"
 import { ItemAcervoResponseDTO } from "@/types/itemAcervo"
@@ -157,6 +158,17 @@ export const atletaService = {
         "Content-Type": "multipart/form-data",
       },
     })
+  },
+
+  /**
+   * Legenda e crédito da foto de perfil ou de destaque (curadoria)
+   */
+  async atualizarLegendaFoto(
+    atletaId: string,
+    qual: "perfil" | "destaque",
+    dados: LegendaCreditoDTO
+  ): Promise<void> {
+    await api.patch(`/atletas/${atletaId}/foto-${qual}/legenda`, dados)
   },
 
   /**
