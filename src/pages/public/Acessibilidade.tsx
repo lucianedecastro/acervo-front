@@ -10,7 +10,7 @@ export default function Acessibilidade() {
         <p className="eyebrow text-acl-gold-text mb-4">Para todas as pessoas</p>
         <h1 className="mb-6">Acessibilidade</h1>
         <p className="text-acl-ink-soft mb-10">
-          O Acervo Carmen Lydia quer ser acessível a todas as pessoas, inclusive pessoas com deficiência
+          O Acervo Carmen Brandão quer ser acessível a todas as pessoas, inclusive pessoas com deficiência
           visual, auditiva, motora ou cognitiva. Buscamos seguir as diretrizes WCAG 2.1 (nível AA) e o
           Modelo de Acessibilidade em Governo Eletrônico (eMAG).
         </p>

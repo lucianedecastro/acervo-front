@@ -84,7 +84,7 @@ export default function CardItemAcervo({ item }: CardItemAcervoProps) {
 
       {/* Aviso jurídico */}
       <p className="text-[11px] text-acl-muted leading-tight">
-        Imagem protegida • Acervo Carmen Lydia
+        Imagem protegida • Acervo Carmen Brandão
       </p>
     </Link>
   )

@@ -50,7 +50,7 @@ export default function AdminItemAcervoImagens() {
 
           legenda,
           ehDestaque,
-          autorNomePublico: "Acervo Carmen Lydia",
+          autorNomePublico: "Acervo Carmen Brandão",
           licenciamentoPermitido: true,
         }
       )

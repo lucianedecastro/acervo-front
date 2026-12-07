@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useLocation } from "react-router-dom"
 
-const NOME_DO_SITE = "Acervo Carmen Lydia"
+const NOME_DO_SITE = "Acervo Carmen Brandão"
 
 /**
  * Em um site de página única o leitor de tela não percebe a troca de página.

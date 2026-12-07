@@ -1,6 +1,6 @@
-# 🏛️ Acervo “Carmen Lydia” da Mulher Brasileira no Esporte
+# 🏛️ Acervo “Carmen Brandão” da Mulher Brasileira no Esporte
 
-O **Acervo “Carmen Lydia” da Mulher Brasileira no Esporte** é uma plataforma digital dedicada à **preservação, pesquisa e valorização dos acervos pessoais de atletas brasileiras**, com ênfase nas trajetórias pioneiras historicamente invisibilizadas no esporte nacional.
+O **Acervo “Carmen Brandão” da Mulher Brasileira no Esporte** é uma plataforma digital dedicada à **preservação, pesquisa e valorização dos acervos pessoais de atletas brasileiras**, com ênfase nas trajetórias pioneiras historicamente invisibilizadas no esporte nacional.
 
 Mais do que um repositório histórico, o acervo propõe um **modelo inovador de gestão da memória esportiva**, no qual as próprias atletas são reconhecidas como **detentoras legítimas dos direitos autorais e econômicos** sobre os materiais que compõem seus acervos pessoais.
 
@@ -43,7 +43,7 @@ A organização dos dados privilegia:
 
 ## ⚖️ Direitos Autorais e Licenciamento
 
-O Acervo “Carmen Lydia” adota uma abordagem inédita no contexto esportivo brasileiro ao:
+O Acervo “Carmen Brandão” adota uma abordagem inédita no contexto esportivo brasileiro ao:
 
 - reconhecer as atletas como **proprietárias dos direitos autorais** sobre seus acervos pessoais;
 - permitir que cada atleta decida **se, como e em quais condições** seus materiais poderão ser utilizados;
@@ -101,4 +101,4 @@ Registro no INPI: **BR512025005170-0**
 
 ## 📌 Observação Final
 
-O Acervo “Carmen Lydia” da Mulher Brasileira no Esporte não é apenas uma plataforma tecnológica, mas uma **proposição política, cultural e histórica** sobre quem tem o direito de narrar, preservar e se beneficiar da memória esportiva no Brasil.
+O Acervo “Carmen Brandão” da Mulher Brasileira no Esporte não é apenas uma plataforma tecnológica, mas uma **proposição política, cultural e histórica** sobre quem tem o direito de narrar, preservar e se beneficiar da memória esportiva no Brasil.
