@@ -12,7 +12,7 @@ const CLOUDINARY_BASE = "https://res.cloudinary.com/dcet9fpu0/image/upload";
  * Public ID não leva o nome da pasta. Se levasse, a barra viraria ":"
  * na URL de overlay (acervo/x → acervo:x).
  */
-const WATERMARK_PUBLIC_ID = "marca-dagua-cb_luyfeq";
+const WATERMARK_PUBLIC_ID = "marca-dagua-cb-v2_nr8rtd";
 
 /**
  * Camada de marca d'água (sintaxe de overlay em três partes do Cloudinary):
@@ -84,13 +84,13 @@ export function cloudinaryImage({
    * - marca d'água no canto inferior direito
    */
   if (contexto === "card-atleta") {
-    return `${CLOUDINARY_BASE}/c_fill,g_auto,w_400,h_260/${marcaDagua(0.4, 45, "g_south_east,x_12,y_12")}/${v}/${cleanId}.jpg`;
+    return `${CLOUDINARY_BASE}/c_fill,g_auto,w_400,h_260/${marcaDagua(0.4, 55, "g_south_east,x_12,y_12")}/${v}/${cleanId}.jpg`;
   }
 
   /**
    * 5. Detalhe do Item: largura limitada + marca d'água central
    */
-  return `${CLOUDINARY_BASE}/c_limit,w_1200/${marcaDagua(0.5, 40, "g_center")}/${v}/${cleanId}.jpg`;
+  return `${CLOUDINARY_BASE}/c_limit,w_1200/${marcaDagua(0.5, 55, "g_center")}/${v}/${cleanId}.jpg`;
 }
 /**
  * URL da capa de um item do acervo: foto marcada como destaque,
