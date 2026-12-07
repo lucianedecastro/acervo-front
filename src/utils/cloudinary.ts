@@ -12,7 +12,7 @@ const CLOUDINARY_BASE = "https://res.cloudinary.com/dcet9fpu0/image/upload";
  * Public ID não leva o nome da pasta. Se levasse, a barra viraria ":"
  * na URL de overlay (acervo/x → acervo:x).
  */
-const WATERMARK_PUBLIC_ID = "marca-dagua_lfql5d";
+const WATERMARK_PUBLIC_ID = "marca-dagua-cb_luyfeq";
 
 /**
  * Camada de marca d'água (sintaxe de overlay em três partes do Cloudinary):
