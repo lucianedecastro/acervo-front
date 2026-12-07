@@ -26,6 +26,13 @@ export default function Home() {
           ========================= */}
       <section className="bg-acl-ink px-6 md:px-12 py-24 md:py-32">
         <div className="max-w-3xl mx-auto text-center" data-aos="fade-up">
+          <p className="mb-8 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 text-xs text-acl-cream/70">
+            <span className="inline-flex items-center gap-1.5 border border-acl-gold/60 text-acl-gold px-2.5 py-1 rounded-full font-medium tracking-wide uppercase text-[0.68rem]">
+              <span className="w-1.5 h-1.5 rounded-full bg-acl-gold" aria-hidden="true" />
+              Versão beta
+            </span>
+            <span>O acervo está em construção e recebe novas atletas aos poucos.</span>
+          </p>
           <p className="eyebrow text-acl-gold mb-6">
             Memória coletiva das mulheres no esporte brasileiro
           </p>
