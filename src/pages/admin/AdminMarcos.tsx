@@ -4,7 +4,7 @@ import { Plus, Pencil, Trash2, ExternalLink } from "lucide-react"
 import { pioneiraService } from "@/services/pioneiraService"
 import { MarcoPioneiro } from "@/types/pioneira"
 
-export default function AdminPioneiras() {
+export default function AdminMarcos() {
   const navigate = useNavigate()
   const [marcos, setMarcos] = useState<MarcoPioneiro[]>([])
   const [loading, setLoading] = useState(true)
@@ -16,7 +16,7 @@ export default function AdminPioneiras() {
       setError(null)
       setMarcos(await pioneiraService.listarAdmin())
     } catch {
-      setError("Erro ao carregar os marcos pioneiros.")
+      setError("Erro ao carregar os marcos.")
     } finally {
       setLoading(false)
     }
@@ -38,15 +38,15 @@ export default function AdminPioneiras() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-4">
         <div>
-          <h1 className="font-serif text-2xl text-acl-ink">Pioneiras</h1>
-          <p className="text-sm text-acl-muted">Marcos pioneiros das atletas, exibidos em linha do tempo</p>
+          <h1 className="font-serif text-2xl text-acl-ink">Marcos</h1>
+          <p className="text-sm text-acl-muted">Marcos históricos das atletas, exibidos em linha do tempo</p>
         </div>
         <div className="ml-auto flex gap-2">
-          <a href="/pioneiras" target="_blank" rel="noopener noreferrer"
+          <a href="/marcos" target="_blank" rel="noopener noreferrer"
             className="px-3 py-2 border border-acl-line rounded-sm text-sm text-acl-ink-soft hover:border-acl-gold-deep flex items-center gap-2">
             <ExternalLink size={14} /> Ver página
           </a>
-          <button onClick={() => navigate("/admin/pioneiras/novo")} className="btn-primary flex items-center gap-2 text-sm">
+          <button onClick={() => navigate("/admin/marcos/novo")} className="btn-primary flex items-center gap-2 text-sm">
             <Plus size={15} /> Novo marco
           </button>
         </div>
@@ -91,7 +91,7 @@ export default function AdminPioneiras() {
                   </td>
                   <td className="p-3">
                     <div className="flex gap-2 justify-end">
-                      <button onClick={() => navigate(`/admin/pioneiras/editar/${m.id}`)}
+                      <button onClick={() => navigate(`/admin/marcos/editar/${m.id}`)}
                         className="p-2 border border-acl-line rounded-sm hover:border-acl-gold-deep" title="Editar" aria-label={`Editar ${m.titulo}`}>
                         <Pencil size={14} />
                       </button>

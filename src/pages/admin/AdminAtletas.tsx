@@ -54,7 +54,7 @@ export default function AdminAtletas() {
     // Atualiza na hora e desfaz se a API falhar
     setAtletas((prev) => prev.map((x) => x.id === a.id ? { ...x, pioneira: valor } : x))
     try {
-      await atletaService.definirPioneira(a.id, valor)
+      await atletaService.definirProtagonista(a.id, valor)
     } catch {
       setAtletas((prev) => prev.map((x) => x.id === a.id ? { ...x, pioneira: !valor } : x))
       alert("Não foi possível atualizar. Tente novamente.")
@@ -181,15 +181,15 @@ export default function AdminAtletas() {
             </div>
 
             <div>
-              <label htmlFor="campo-4" className="block text-xs text-acl-muted mb-2">Pioneira</label>
+              <label htmlFor="campo-4" className="block text-xs text-acl-muted mb-2">Protagonista</label>
               <select id="campo-4"
                 value={filtroPioneira}
                 onChange={e => setFiltroPioneira(e.target.value as "ALL" | "SIM" | "NAO")}
                 className="w-full px-3 py-2 border border-acl-line rounded-sm text-sm bg-white focus:outline-none focus:border-acl-gold-deep"
               >
                 <option value="ALL">Todas</option>
-                <option value="SIM">Só pioneiras</option>
-                <option value="NAO">Não pioneiras</option>
+                <option value="SIM">Só protagonistas</option>
+                <option value="NAO">Não protagonistas</option>
               </select>
             </div>
           </div>
@@ -216,7 +216,7 @@ export default function AdminAtletas() {
                 <th className="text-center p-4 text-xs text-acl-muted">Categoria</th>
                 <th className="text-center p-4 text-xs text-acl-muted">Verificação</th>
                 <th className="text-center p-4 text-xs text-acl-muted">Status</th>
-                <th className="text-center p-4 text-xs text-acl-muted">Pioneira</th>
+                <th className="text-center p-4 text-xs text-acl-muted">Protagonista</th>
                 <th className="text-center p-4 text-xs text-acl-muted">Ações</th>
               </tr>
             </thead>
@@ -250,7 +250,7 @@ export default function AdminAtletas() {
                       type="checkbox"
                       checked={Boolean(a.pioneira)}
                       onChange={() => alternarPioneira(a)}
-                      aria-label={`Marcar ${a.nome} como pioneira`}
+                      aria-label={`Marcar ${a.nome} como protagonista`}
                       className="w-4 h-4 cursor-pointer accent-acl-gold-deep"
                     />
                   </td>
@@ -290,7 +290,7 @@ export default function AdminAtletas() {
                     onChange={() => alternarPioneira(a)}
                     className="w-4 h-4 accent-acl-gold-deep"
                   />
-                  Pioneira
+                  Protagonista
                 </label>
               </div>
               <div className="flex gap-2 pt-1">

@@ -9,11 +9,11 @@
 
    1. /sitemap.xml é gerado na hora a partir da API pública;
    2. robôs que abrem /atleta/:slug, /modalidades/:slug,
-      /pioneiras/:id ou /carmen-brandao recebem o index.html já
+      /marcos/:id ou /carmen-brandao recebem o index.html já
       com título, descrição, endereço canônico, prévia, ficha
       estruturada (JSON-LD) e o texto da página;
    3. robôs que abrem as páginas fixas (início, sobre, atletas,
-      modalidades, pioneiras, mapa...) recebem título, descrição
+      modalidades, marcos, protagonistas, mapa...) recebem título, descrição
       e endereço canônico próprios e, nas listas, os links para
       cada perfil, para o Google encontrar e valorizar as páginas.
 
@@ -30,7 +30,7 @@ import {
   seoModalidade,
   seoCarmenBrandao,
   seoPaginaFixa,
-  seoMarcoPioneiro,
+  seoMarco,
   MarcoParaSeo,
   PAGINAS_FIXAS,
   TEXTO_CARMEN_BRANDAO,
@@ -45,14 +45,15 @@ export const config = {
     "/sobre",
     "/atletas",
     "/modalidades",
-    "/pioneiras",
+    "/marcos",
+    "/protagonistas",
     "/mapa",
     "/arquitetura",
     "/acessibilidade",
     "/carmen-brandao",
     "/atleta/:slug",
     "/modalidades/:slug",
-    "/pioneiras/:id",
+    "/marcos/:id",
   ],
 }
 
@@ -126,17 +127,23 @@ async function linksDaPagina(caminho: string): Promise<{ href: string; nome: str
     const mods = (await buscarJson<ModalidadeLista[]>("/modalidades")) || []
     return mods.filter((m) => m.slug).map((m) => ({ href: `/modalidades/${encodeURIComponent(m.slug!)}`, nome: m.nome || m.slug! }))
   }
-  if (caminho === "/pioneiras") {
+  if (caminho === "/protagonistas") {
+    const atletas = (await buscarJson<AtletaLista[]>("/atletas?pioneira=true")) || []
+    return atletas.filter((a) => a.slug).map((a) => ({ href: `/atleta/${encodeURIComponent(a.slug!)}`, nome: nomeAtleta(a) }))
+  }
+  // Na API a rota dos marcos segue sendo /pioneiras (compatibilidade)
+  if (caminho === "/marcos") {
     const marcos = (await buscarJson<MarcoLista[]>("/pioneiras")) || []
     return marcos
       .filter((m) => m.id)
-      .map((m) => ({ href: `/pioneiras/${encodeURIComponent(m.id!)}`, nome: `${m.ano ? `${m.ano}: ` : ""}${m.titulo || ""}` }))
+      .map((m) => ({ href: `/marcos/${encodeURIComponent(m.id!)}`, nome: `${m.ano ? `${m.ano}: ` : ""}${m.titulo || ""}` }))
   }
   // Início e demais páginas: os caminhos principais do site
   return [
     { href: "/atletas", nome: "Atletas" },
     { href: "/modalidades", nome: "Modalidades" },
-    { href: "/pioneiras", nome: "Pioneiras" },
+    { href: "/protagonistas", nome: "Protagonistas" },
+    { href: "/marcos", nome: "Marcos" },
     { href: "/mapa", nome: "Mapa das atletas" },
     { href: "/carmen-brandao", nome: "Quem foi Carmen Brandão" },
     { href: "/sobre", nome: "Sobre o acervo" },
@@ -153,7 +160,7 @@ async function sitemap(): Promise<Response> {
   const caminhos = [...Object.keys(PAGINAS_FIXAS), "/carmen-brandao"]
   for (const a of atletas || []) if (a.slug) caminhos.push(`/atleta/${encodeURIComponent(a.slug)}`)
   for (const m of modalidades || []) if (m.slug) caminhos.push(`/modalidades/${encodeURIComponent(m.slug)}`)
-  for (const p of marcos || []) if (p.id) caminhos.push(`/pioneiras/${encodeURIComponent(p.id)}`)
+  for (const p of marcos || []) if (p.id) caminhos.push(`/marcos/${encodeURIComponent(p.id)}`)
 
   const xml =
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -216,10 +223,10 @@ export default async function middleware(request: Request) {
     return paginaComSeo(request, seo, m.nome, textoPuro(m.historia) || seo.descricao)
   }
 
-  if (rota === "pioneiras") {
+  if (rota === "marcos") {
     const m = await buscarJson<MarcoParaSeo>(`/pioneiras/${encodeURIComponent(slug)}`)
     if (!m?.titulo) return next()
-    const seo = seoMarcoPioneiro(m)
+    const seo = seoMarco(m)
     const dona = (m as { atleta?: { slug?: string; nome?: string; nomeSocial?: string | null } | null }).atleta
     const atleta = dona?.slug
       ? [{ href: `/atleta/${encodeURIComponent(dona.slug)}`, nome: dona.nomeSocial?.trim() || dona.nome || dona.slug }]

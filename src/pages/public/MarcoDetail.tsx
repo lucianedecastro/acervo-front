@@ -6,7 +6,7 @@ import { MarcoPioneiro } from "@/types/pioneira"
 import CardItemAcervo from "@/components/CardItemAcervo"
 import { htmlSeguro } from "@/utils/html"
 
-export default function PioneiraDetail() {
+export default function MarcoDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const [marco, setMarco] = useState<MarcoPioneiro | null>(null)
@@ -38,7 +38,7 @@ export default function PioneiraDetail() {
       <div className="min-h-screen flex items-center justify-center bg-acl-cream px-6">
         <div className="text-center">
           <p className="text-acl-wine mb-6">{error}</p>
-          <button onClick={() => navigate("/pioneiras")} className="btn-secondary-light">
+          <button onClick={() => navigate("/marcos")} className="btn-secondary-light">
             Voltar para a linha do tempo
           </button>
         </div>
@@ -51,7 +51,7 @@ export default function PioneiraDetail() {
     <div className="bg-acl-cream min-h-screen">
       <div className="max-w-5xl mx-auto px-6 pt-8">
         <Link
-          to="/pioneiras"
+          to="/marcos"
           className="inline-flex items-center gap-2 text-sm text-acl-ink-soft hover:text-acl-gold-text transition-colors"
         >
           <ArrowLeft size={16} /> Linha do tempo
@@ -72,7 +72,7 @@ export default function PioneiraDetail() {
           </div>
           <div>
             <p className="eyebrow text-acl-gold-text mb-3">
-              Pioneira · {marco.dataTexto || marco.ano}
+              Marco · {marco.dataTexto || marco.ano}
             </p>
             <h1 className="font-serif text-3xl md:text-4xl text-acl-ink leading-tight">
               {marco.titulo}

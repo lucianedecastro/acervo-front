@@ -364,9 +364,9 @@ export default function AtletaForm() {
             className="mt-1 w-4 h-4 accent-acl-gold-deep"
           />
           <span>
-            <span className="block font-medium text-acl-ink">Pioneira</span>
+            <span className="block font-medium text-acl-ink">Protagonista</span>
             <span className="block text-xs text-acl-muted">
-              Marcada, a atleta aparece na seção Pioneiras da Home e da página /pioneiras.
+              Marcada, a atleta aparece na seção Protagonistas da Home e na página /protagonistas.
             </span>
           </span>
         </label>

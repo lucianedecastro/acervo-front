@@ -27,7 +27,7 @@ export default function Sobre() {
             O <span className="text-acl-ink font-medium">Acervo "Carmen Brandão" da Mulher Brasileira no Esporte</span>{" "}
             é uma plataforma digital dedicada à preservação, pesquisa e valorização
             dos acervos pessoais de atletas brasileiras, com especial atenção às
-            trajetórias pioneiras historicamente invisibilizadas no esporte nacional.
+            trajetórias historicamente invisibilizadas no esporte nacional.
           </p>
 
           <p className="text-acl-ink-soft leading-relaxed">

@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { Outlet, Link, useNavigate } from "react-router-dom"
+import { useEffect, useRef, useState } from "react"
+import { Outlet, Link, useLocation, useNavigate } from "react-router-dom"
 import { useAuth } from "@/auth/AuthContext"
 import { Menu, X } from "lucide-react"
 import LogoMarca from "@/components/LogoMarca"
@@ -8,8 +8,36 @@ export default function LayoutPublic() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const { isAuthenticated, logout, role } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const menuRef = useRef<HTMLDivElement>(null)
+  const botaoRef = useRef<HTMLButtonElement>(null)
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen)
+
+  // Fecha o menu ao trocar de página
+  useEffect(() => { setIsMenuOpen(false) }, [location.pathname])
+
+  // Fecha com Esc (devolvendo o foco ao botão) e com clique fora do painel
+  useEffect(() => {
+    if (!isMenuOpen) return
+    function aoTeclar(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setIsMenuOpen(false)
+        botaoRef.current?.focus()
+      }
+    }
+    function aoClicar(e: MouseEvent) {
+      const alvo = e.target as Node
+      if (menuRef.current?.contains(alvo) || botaoRef.current?.contains(alvo)) return
+      setIsMenuOpen(false)
+    }
+    document.addEventListener("keydown", aoTeclar)
+    document.addEventListener("mousedown", aoClicar)
+    return () => {
+      document.removeEventListener("keydown", aoTeclar)
+      document.removeEventListener("mousedown", aoClicar)
+    }
+  }, [isMenuOpen])
 
   function handleLogout() {
     logout()
@@ -20,84 +48,75 @@ export default function LayoutPublic() {
   const navLinks = [
     { to: "/modalidades", label: "Modalidades" },
     { to: "/atletas", label: "Atletas" },
-    { to: "/pioneiras", label: "Pioneiras" },
+    { to: "/protagonistas", label: "Protagonistas" },
+    { to: "/marcos", label: "Marcos" },
     { to: "/mapa", label: "Mapa" },
     { to: "/carmen-brandao", label: "Carmen Brandão" },
     { to: "/sobre", label: "Sobre" },
     { to: "/arquitetura", label: "Arquitetura" },
   ]
 
+  const linkPainel = role === "ROLE_ADMIN" ? "/admin" : "/dashboard/atleta"
+
   return (
     <div className="min-h-screen flex flex-col bg-acl-cream">
 
       {/* =========================
-          NAVBAR
+          CABEÇALHO: nome completo + menu sanduíche à direita
           ========================= */}
       <nav id="menu" aria-label="Menu principal" className="sticky top-0 z-50 bg-acl-cream/95 backdrop-blur-sm border-b border-acl-line">
-        <div className="max-w-6xl mx-auto px-6 md:px-10 py-4">
-          <div className="flex justify-between items-center gap-6">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 md:px-10 py-3 md:py-4">
+          <div className="flex justify-between items-center gap-4">
 
-            {/* Logo */}
-            <Link
-              to="/"
-              className="flex items-center gap-3 font-serif text-xl md:text-2xl xl:text-xl text-acl-ink tracking-tight"
-            >
-              <LogoMarca className="h-8 md:h-9 w-auto shrink-0" />
-              <span className="whitespace-nowrap">
-                Acervo <span className="text-acl-gold-text">Carmen Brandão</span>
+            {/* Marca + nome completo em duas linhas */}
+            <Link to="/" className="flex items-center gap-3 md:gap-4 min-w-0 text-acl-ink" aria-label="Acervo Carmen Brandão da Mulher Brasileira no Esporte, página inicial">
+              <LogoMarca className="h-10 md:h-12 w-auto shrink-0" />
+              <span className="flex flex-col min-w-0 font-serif leading-tight" aria-hidden="true">
+                <span className="text-lg sm:text-xl md:text-2xl tracking-tight">
+                  Acervo <span className="text-acl-gold-text">Carmen Brandão</span>
+                </span>
+                <span className="text-[12.5px] sm:text-sm md:text-base text-acl-ink-soft italic">
+                  da Mulher Brasileira no Esporte
+                </span>
               </span>
             </Link>
 
-            {/* Menu Desktop */}
-            <div className="hidden xl:flex items-center gap-6">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  className="text-sm text-acl-ink-soft hover:text-acl-gold-text transition-colors whitespace-nowrap"
-                >
-                  {link.label}
-                </Link>
-              ))}
-
+            {/* Ações à direita */}
+            <div className="flex items-center gap-3 shrink-0">
               {!isAuthenticated ? (
-                <Link to="/login" className="btn-primary ml-2">
+                <Link to="/login" className="btn-primary hidden md:inline-flex">
                   Entrar
                 </Link>
               ) : (
-                <div className="ml-2 flex items-center gap-3">
-                  <Link
-                    to={role === "ROLE_ADMIN" ? "/admin" : "/dashboard/atleta"}
-                    className="btn-primary"
-                  >
-                    Painel
-                  </Link>
-                  <button onClick={handleLogout} className="btn-secondary-light">
-                    Sair
-                  </button>
-                </div>
+                <Link to={linkPainel} className="btn-primary hidden md:inline-flex">
+                  Painel
+                </Link>
               )}
+              <button
+                ref={botaoRef}
+                onClick={toggleMenu}
+                className="flex items-center gap-2 p-2.5 md:px-3.5 border border-acl-line rounded-sm text-acl-ink hover:border-acl-gold-deep transition-colors"
+                aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
+                aria-expanded={isMenuOpen}
+                aria-controls="menu-painel"
+              >
+                {isMenuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+                <span className="hidden md:inline text-sm" aria-hidden="true">Menu</span>
+              </button>
             </div>
-
-            {/* Menu Mobile (Hamburger) */}
-            <button
-              onClick={toggleMenu}
-              className="xl:hidden p-2.5 border border-acl-line rounded-sm text-acl-ink hover:border-acl-gold-deep transition-colors"
-              aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
-              aria-expanded={isMenuOpen}
-              aria-controls="menu-mobile"
-            >
-              {isMenuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-            </button>
           </div>
 
-          {/* Dropdown Mobile */}
+          {/* Painel do menu: largura total no celular, ancorado à direita no desktop */}
           {isMenuOpen && (
-            <div id="menu-mobile" className="xl:hidden mt-4 border border-acl-line rounded-sm bg-acl-cream overflow-hidden">
-              <div className="flex flex-col">
+            <div
+              id="menu-painel"
+              ref={menuRef}
+              className="absolute left-0 right-0 top-full md:left-auto md:right-10 md:w-80 md:mt-2 border border-acl-line md:rounded-sm bg-acl-cream shadow-lg overflow-hidden"
+            >
+              <div className="flex flex-col max-h-[calc(100vh-5rem)] overflow-y-auto">
                 <Link
                   to="/"
-                  className="px-5 py-3.5 text-sm text-acl-ink-soft border-b border-acl-line hover:bg-white transition-colors"
+                  className="px-6 py-3.5 text-sm text-acl-ink-soft border-b border-acl-line hover:bg-white transition-colors"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Página inicial
@@ -106,7 +125,8 @@ export default function LayoutPublic() {
                   <Link
                     key={link.to}
                     to={link.to}
-                    className="px-5 py-3.5 text-sm text-acl-ink-soft border-b border-acl-line hover:bg-white transition-colors"
+                    aria-current={location.pathname.startsWith(link.to) ? "page" : undefined}
+                    className="px-6 py-3.5 text-sm text-acl-ink-soft border-b border-acl-line hover:bg-white hover:text-acl-gold-text transition-colors aria-[current=page]:text-acl-gold-text aria-[current=page]:font-medium"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     {link.label}
@@ -116,7 +136,7 @@ export default function LayoutPublic() {
                 {!isAuthenticated ? (
                   <Link
                     to="/login"
-                    className="px-5 py-3.5 text-sm text-center bg-acl-gold text-acl-ink"
+                    className="px-6 py-3.5 text-sm text-center bg-acl-gold text-acl-ink md:hidden"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     Entrar
@@ -124,15 +144,15 @@ export default function LayoutPublic() {
                 ) : (
                   <>
                     <Link
-                      to={role === "ROLE_ADMIN" ? "/admin" : "/dashboard/atleta"}
-                      className="px-5 py-3.5 text-sm text-center bg-acl-gold text-acl-ink border-b border-acl-line"
+                      to={linkPainel}
+                      className="px-6 py-3.5 text-sm text-center bg-acl-gold text-acl-ink border-b border-acl-line md:hidden"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       Painel
                     </Link>
                     <button
                       onClick={handleLogout}
-                      className="px-5 py-3.5 text-sm text-left text-acl-ink-soft hover:bg-white transition-colors"
+                      className="px-6 py-3.5 text-sm text-left text-acl-ink-soft hover:bg-white transition-colors"
                     >
                       Sair
                     </button>

@@ -16,7 +16,7 @@ const NUMEROS = [
 const PERFIS = [
   {
     nome: "Público",
-    texto: "Consulta livre a atletas, modalidades, Pioneiras e itens publicados, sem cadastro.",
+    texto: "Consulta livre a atletas, modalidades, marcos, protagonistas e itens publicados, sem cadastro.",
   },
   {
     nome: "Atleta",

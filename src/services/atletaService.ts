@@ -31,8 +31,8 @@ export const atletaService = {
     return response.data
   },
 
-  /** Atletas marcadas como pioneiras (seção Pioneiras da Home e de /pioneiras) */
-  async listarPioneiras(): Promise<Atleta[]> {
+  /** Atletas marcadas como protagonistas (Home e /protagonistas). Na API o campo segue chamado "pioneira". */
+  async listarProtagonistas(): Promise<Atleta[]> {
     const response = await api.get<Atleta[]>("/atletas", { params: { pioneira: true } })
     return response.data
   },
@@ -130,8 +130,8 @@ export const atletaService = {
     return response.data
   },
 
-  /** Marca ou desmarca a atleta como pioneira (admin) */
-  async definirPioneira(id: string, valor: boolean): Promise<Atleta> {
+  /** Marca ou desmarca a atleta como protagonista (admin). Rota da API mantida: /pioneira */
+  async definirProtagonista(id: string, valor: boolean): Promise<Atleta> {
     const response = await api.patch<Atleta>(`/atletas/${id}/pioneira`, null, { params: { valor } })
     return response.data
   },

@@ -100,11 +100,11 @@ export default function AdminRelatorios() {
               A mulher brasileira no esporte ao longo do tempo
             </h2>
             <p className="text-sm text-acl-ink-soft">
-              A linha do tempo das Pioneiras como documento: capa, marcos organizados por década, com atleta,
+              A linha do tempo dos Marcos como documento: capa, marcos organizados por década, com atleta,
               modalidade, foto, descrição e fonte de pesquisa de cada um.
             </p>
             <p className="text-xs text-acl-muted">
-              Os marcos são cadastrados em Admin &gt; Pioneiras. Sem rascunhos, o documento traz só o que já está publicado no site.
+              Os marcos são cadastrados em Admin &gt; Marcos. Sem rascunhos, o documento traz só o que já está publicado no site.
             </p>
           </div>
         </div>
