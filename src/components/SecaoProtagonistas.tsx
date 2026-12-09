@@ -5,19 +5,20 @@ import { Atleta } from "@/types/atleta"
 import { fotoExibidaDaAtleta } from "@/utils/fotoAtleta"
 
 /* =====================================================
-   SEÇÃO PIONEIRAS
-   Atletas marcadas como pioneiras no admin (caixa "Pioneira").
+   SEÇÃO PROTAGONISTAS
+   Atletas marcadas no admin (caixa "Protagonista"; na API o campo
+   segue chamado "pioneira" por compatibilidade).
    Ordem alfabética e cartões do mesmo tamanho: destaque sem ranking.
    ===================================================== */
 
-interface SecaoPioneirasProps {
-  /** Quantas mostrar (Home mostra uma seleção; /pioneiras mostra todas) */
+interface SecaoProtagonistasProps {
+  /** Quantas mostrar (Home mostra uma seleção; /protagonistas mostra todas) */
   limite?: number
-  /** Mostra o cabeçalho e o botão para /pioneiras (uso na Home) */
+  /** Mostra o cabeçalho e o botão para /protagonistas (uso na Home) */
   comCabecalho?: boolean
 }
 
-export function CardPioneira({ atleta }: { atleta: Atleta }) {
+export function CardProtagonista({ atleta }: { atleta: Atleta }) {
   const foto = fotoExibidaDaAtleta(atleta)
   const imagem = foto.url
   return (
@@ -40,7 +41,7 @@ export function CardPioneira({ atleta }: { atleta: Atleta }) {
         )}
       </div>
       <div className="p-4 border-t border-acl-line">
-        <p className="eyebrow text-acl-gold-text text-[10px] mb-1">Pioneira</p>
+        <p className="eyebrow text-acl-gold-text text-[10px] mb-1">Protagonista</p>
         <h3 className="font-serif text-base text-acl-ink group-hover:text-acl-gold-text transition-colors leading-snug">
           {atleta.nomeSocial || atleta.nome}
         </h3>
@@ -56,57 +57,63 @@ export function CardPioneira({ atleta }: { atleta: Atleta }) {
   )
 }
 
-export default function SecaoPioneiras({ limite, comCabecalho = true }: SecaoPioneirasProps) {
-  const [pioneiras, setPioneiras] = useState<Atleta[]>([])
+export default function SecaoProtagonistas({ limite, comCabecalho = true }: SecaoProtagonistasProps) {
+  const [protagonistas, setProtagonistas] = useState<Atleta[]>([])
   const [carregou, setCarregou] = useState(false)
 
   useEffect(() => {
     atletaService
-      .listarPioneiras()
+      .listarProtagonistas()
       .then((lista) =>
-        setPioneiras([...lista].sort((a, b) =>
+        setProtagonistas([...lista].sort((a, b) =>
           (a.nomeSocial || a.nome).localeCompare(b.nomeSocial || b.nome, "pt-BR")))
       )
-      .catch(() => setPioneiras([]))
+      .catch(() => setProtagonistas([]))
       .finally(() => setCarregou(true))
   }, [])
 
-  // Sem pioneiras marcadas, a seção não aparece (evita bloco vazio)
-  if (!carregou || pioneiras.length === 0) return null
+  // Sem protagonistas marcadas, a seção não aparece (evita bloco vazio)
+  if (!carregou) return null
+  if (protagonistas.length === 0) {
+    if (comCabecalho) return null
+    return (
+      <p className="py-16 px-6 text-center text-acl-muted">As protagonistas estão em pesquisa. Volte em breve.</p>
+    )
+  }
 
-  const exibidas = limite ? pioneiras.slice(0, limite) : pioneiras
+  const exibidas = limite ? protagonistas.slice(0, limite) : protagonistas
 
   return (
-    <section className="py-20 px-6 md:px-12 bg-white border-b border-acl-line" aria-labelledby="titulo-pioneiras">
+    <section className="py-20 px-6 md:px-12 bg-white border-b border-acl-line" aria-labelledby="titulo-protagonistas">
       <div className="max-w-6xl mx-auto">
         {comCabecalho && (
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
             <div className="max-w-xl">
-              <p className="eyebrow text-acl-gold-text mb-3">Primeiras vezes</p>
-              <h2 id="titulo-pioneiras" className="mb-3">Pioneiras</h2>
+              <p className="eyebrow text-acl-gold-text mb-3">Quem fez a história</p>
+              <h2 id="titulo-protagonistas" className="mb-3">Protagonistas</h2>
               <div className="w-12 h-px bg-acl-gold-deep mb-5" />
               <p className="text-acl-muted leading-relaxed">
-                Atletas que chegaram primeiro e abriram caminho para quem veio depois.
+                Mulheres cujas trajetórias ajudam a contar a história do esporte brasileiro.
               </p>
             </div>
-            <Link to="/pioneiras" className="btn-primary self-start md:self-auto">
-              Conhecer as pioneiras
+            <Link to="/protagonistas" className="btn-primary self-start md:self-auto">
+              Conhecer as protagonistas
             </Link>
           </div>
         )}
 
         {!comCabecalho && (
-          <h2 id="titulo-pioneiras" className="mb-10">Atletas pioneiras</h2>
+          <h2 id="titulo-protagonistas" className="sr-only">Protagonistas</h2>
         )}
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 md:gap-6">
-          {exibidas.map((a) => <CardPioneira key={a.id} atleta={a} />)}
+          {exibidas.map((a) => <CardProtagonista key={a.id} atleta={a} />)}
         </div>
 
-        {limite && pioneiras.length > limite && (
+        {limite && protagonistas.length > limite && (
           <div className="text-center mt-10">
-            <Link to="/pioneiras" className="btn-secondary-light">
-              Ver todas as {pioneiras.length} pioneiras
+            <Link to="/protagonistas" className="btn-secondary-light">
+              Ver todas as {protagonistas.length} protagonistas
             </Link>
           </div>
         )}

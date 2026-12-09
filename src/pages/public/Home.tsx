@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom"
 import { Trophy, BookOpen, Scale, Users } from 'lucide-react'
-import SecaoPioneiras from '@/components/SecaoPioneiras'
+import SecaoProtagonistas from '@/components/SecaoProtagonistas'
 import { useEffect } from 'react'
 import AOS from 'aos'
 import AberturaCarmenBrandao from '@/components/AberturaCarmenBrandao'
@@ -58,9 +58,9 @@ export default function Home() {
       </section>
 
       {/* =========================
-          PIONEIRAS (atletas marcadas no admin)
+          PROTAGONISTAS (atletas marcadas no admin)
           ========================= */}
-      <SecaoPioneiras limite={8} />
+      <SecaoProtagonistas limite={8} />
 
       {/* =========================
           EXPLORE O ACERVO

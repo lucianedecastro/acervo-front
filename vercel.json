@@ -1,7 +1,9 @@
 {
   "redirects": [
     { "source": "/carmen-lydia", "destination": "/carmen-brandao", "permanent": true },
-    { "source": "/carmen-lydia/:caminho*", "destination": "/carmen-brandao/:caminho*", "permanent": true }
+    { "source": "/carmen-lydia/:caminho*", "destination": "/carmen-brandao/:caminho*", "permanent": true },
+    { "source": "/pioneiras", "destination": "/marcos", "permanent": true },
+    { "source": "/pioneiras/:id", "destination": "/marcos/:id", "permanent": true }
   ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }

@@ -268,11 +268,17 @@ export const PAGINAS_FIXAS: Record<string, PaginaFixa> = {
     descricao:
       "As modalidades esportivas do acervo e os contextos históricos da presença feminina em cada uma delas.",
   },
-  "/pioneiras": {
-    titulo: `Pioneiras: linha do tempo | ${NOME_SITE}`,
-    h1: "Pioneiras",
+  "/protagonistas": {
+    titulo: `Protagonistas | ${NOME_SITE}`,
+    h1: "Protagonistas",
     descricao:
-      "Antes de cada conquista houve alguém que chegou primeiro: os marcos das atletas que abriram caminho no esporte brasileiro, em ordem cronológica.",
+      "Mulheres cujas trajetórias ajudam a contar a história do esporte brasileiro: biografias, fontes e itens do acervo.",
+  },
+  "/marcos": {
+    titulo: `Marcos: linha do tempo | ${NOME_SITE}`,
+    h1: "Marcos",
+    descricao:
+      "Momentos que marcaram a história das mulheres no esporte brasileiro, registrados com fonte e em ordem cronológica.",
   },
   "/mapa": {
     titulo: `Mapa das atletas | ${NOME_SITE}`,
@@ -306,13 +312,13 @@ export interface MarcoParaSeo {
   atleta?: { nome: string; nomeSocial?: string | null } | null
 }
 
-export function seoMarcoPioneiro(m: MarcoParaSeo): Seo {
-  const url = `${SITE_URL}/pioneiras/${m.id}`
+export function seoMarco(m: MarcoParaSeo): Seo {
+  const url = `${SITE_URL}/marcos/${m.id}`
   const nome = m.atleta ? m.atleta.nomeSocial?.trim() || m.atleta.nome : ""
   const texto = textoPuro(m.descricao)
   const descricao = texto
     ? resumir(texto)
-    : resumir(`${m.titulo}${m.ano ? ` (${m.ano})` : ""}${nome ? `: ${nome}` : ""}. Marco pioneiro no ${NOME_COMPLETO}.`)
+    : resumir(`${m.titulo}${m.ano ? ` (${m.ano})` : ""}${nome ? `: ${nome}` : ""}. Marco da história do esporte no ${NOME_COMPLETO}.`)
   return {
     titulo: `${m.titulo}${m.ano ? ` (${m.ano})` : ""} | ${NOME_SITE}`,
     descricao,

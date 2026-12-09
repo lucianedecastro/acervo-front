@@ -5,7 +5,7 @@
    - Admin (curadoria e criação histórica)
    ===================================================== */
 
-import { Routes, Route, Navigate } from "react-router-dom"
+import { Routes, Route, Navigate, useParams } from "react-router-dom"
 import { ProtectedRoute } from "@/auth/ProtectedRoute"
 
 /* ======================
@@ -27,9 +27,10 @@ import ModalidadeDetail from "@/pages/public/ModalidadeDetail"
 import AtletasList from "@/pages/public/AtletasList"
 import AtletaDetail from "@/pages/public/AtletaDetail"
 import ItemAcervoDetail from "@/pages/public/ItemAcervoDetail"
-import Pioneiras from "@/pages/public/Pioneiras"
+import Marcos from "@/pages/public/Marcos"
+import Protagonistas from "@/pages/public/Protagonistas"
 import Mapa from "@/pages/public/Mapa"
-import PioneiraDetail from "@/pages/public/PioneiraDetail"
+import MarcoDetail from "@/pages/public/MarcoDetail"
 import Login from "@/pages/admin/Login"
 
 /* ======================
@@ -77,9 +78,15 @@ import AdminAtletaAcervo from "@/pages/admin/AdminAtletaAcervo"
 import AdminAcervo from "@/pages/admin/AdminAcervo"
 import AdminItemAcervoForm from "@/pages/admin/AdminItemAcervoForm"
 import AdminItemAcervoImagens from "@/pages/admin/AdminItemAcervoImagens"
-import AdminPioneiras from "@/pages/admin/AdminPioneiras"
+import AdminMarcos from "@/pages/admin/AdminMarcos"
 import AdminRelatorios from "@/pages/admin/AdminRelatorios"
-import PioneiraForm from "@/pages/admin/PioneiraForm"
+import MarcoForm from "@/pages/admin/MarcoForm"
+
+/** /pioneiras/:id (endereço antigo) -> /marcos/:id */
+function RedirecionaMarcoAntigo() {
+  const { id } = useParams<{ id: string }>()
+  return <Navigate to={`/marcos/${id ?? ""}`} replace />
+}
 
 export function AppRoutes() {
   return (
@@ -102,9 +109,13 @@ export function AppRoutes() {
         <Route path="/atletas" element={<AtletasList />} />
         <Route path="/atleta/:slug" element={<AtletaDetail />} />
 
-        <Route path="/pioneiras" element={<Pioneiras />} />
+        <Route path="/marcos" element={<Marcos />} />
+        <Route path="/marcos/:id" element={<MarcoDetail />} />
+        <Route path="/protagonistas" element={<Protagonistas />} />
         <Route path="/mapa" element={<Mapa />} />
-        <Route path="/pioneiras/:id" element={<PioneiraDetail />} />
+        {/* Endereços antigos da seção Pioneiras (antes de 2026-12-09) */}
+        <Route path="/pioneiras" element={<Navigate to="/marcos" replace />} />
+        <Route path="/pioneiras/:id" element={<RedirecionaMarcoAntigo />} />
 
         {/* Detalhe do Item do Acervo */}
         <Route path="/acervo/item/:id" element={<ItemAcervoDetail />} />
@@ -193,10 +204,11 @@ export function AppRoutes() {
         {/* Relatórios (PDF e Excel) */}
         <Route path="relatorios" element={<AdminRelatorios />} />
 
-        {/* Pioneiras */}
-        <Route path="pioneiras" element={<AdminPioneiras />} />
-        <Route path="pioneiras/novo" element={<PioneiraForm />} />
-        <Route path="pioneiras/editar/:id" element={<PioneiraForm />} />
+        {/* Marcos (seção antes chamada Pioneiras) */}
+        <Route path="marcos" element={<AdminMarcos />} />
+        <Route path="marcos/novo" element={<MarcoForm />} />
+        <Route path="marcos/editar/:id" element={<MarcoForm />} />
+        <Route path="pioneiras" element={<Navigate to="/admin/marcos" replace />} />
         <Route path="modalidades/nova" element={<ModalidadeForm />} />
         <Route path="modalidades/editar/:id" element={<ModalidadeForm />} />
 

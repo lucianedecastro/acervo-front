@@ -4,15 +4,14 @@ import { pioneiraService } from "@/services/pioneiraService"
 import { modalidadeService } from "@/services/modalidadeService"
 import { MarcoPioneiro } from "@/types/pioneira"
 import { ModalidadePublicaDTO } from "@/types/modalidade"
-import SecaoPioneiras from "@/components/SecaoPioneiras"
 
 /* =====================================================
-   PIONEIRAS — linha do tempo de "primeiras vezes"
+   MARCOS — linha do tempo (seção antes chamada Pioneiras)
    Ordem sempre cronológica e cartões do mesmo tamanho:
    é uma forma de ler a história, não um ranking.
    ===================================================== */
 
-export default function Pioneiras() {
+export default function Marcos() {
   const [marcos, setMarcos] = useState<MarcoPioneiro[]>([])
   const [modalidades, setModalidades] = useState<ModalidadePublicaDTO[]>([])
   const [modalidadeId, setModalidadeId] = useState("")
@@ -52,20 +51,17 @@ export default function Pioneiras() {
       {/* Hero */}
       <section className="bg-acl-ink py-16 px-6">
         <div className="max-w-3xl mx-auto text-center">
-          <p className="eyebrow text-acl-gold mb-5">Primeiras vezes</p>
-          <h1 className="font-serif text-3xl md:text-5xl text-acl-cream mb-5">Pioneiras</h1>
+          <p className="eyebrow text-acl-gold mb-5">Linha do tempo</p>
+          <h1 className="font-serif text-3xl md:text-5xl text-acl-cream mb-5">Marcos</h1>
           <p className="text-acl-cream/70 max-w-2xl mx-auto leading-relaxed">
-            Antes de cada conquista houve alguém que chegou primeiro. Aqui estão os marcos
-            das atletas que abriram caminho, em ordem cronológica.
+            Momentos que marcaram a história das mulheres no esporte brasileiro, registrados
+            com fonte e em ordem cronológica.
           </p>
           <p className="aside-serif text-acl-gold mt-6">
             Toda atleta que competiu faz parte desta história.
           </p>
         </div>
       </section>
-
-      {/* Atletas marcadas como pioneiras no admin */}
-      <SecaoPioneiras comCabecalho={false} />
 
       {/* Filtro */}
       <section className="px-6 pt-10">
@@ -99,7 +95,7 @@ export default function Pioneiras() {
 
           {!loading && !error && marcos.length === 0 && (
             <p className="text-center text-acl-muted">
-              Os marcos pioneiros estão em pesquisa. Volte em breve.
+              Os marcos estão em pesquisa. Volte em breve.
             </p>
           )}
 
@@ -117,7 +113,7 @@ export default function Pioneiras() {
                   </p>
 
                   <Link
-                    to={`/pioneiras/${marco.id}`}
+                    to={`/marcos/${marco.id}`}
                     className="group grid grid-cols-[88px_1fr] sm:grid-cols-[112px_1fr] gap-5 bg-white border border-acl-line p-4 hover:border-acl-gold-deep transition-colors"
                   >
                     <div className="aspect-[4/5] bg-acl-line/40 overflow-hidden">

@@ -128,7 +128,7 @@ export interface Atleta {
   fotoPerfil?: FotoPerfilPublicaDTO | null
 
   statusAtleta: StatusAtleta
-  /** Marcada pela curadoria como pioneira (seção Pioneiras) */
+  /** Marcada pela curadoria como protagonista (seção Protagonistas). Nome do campo mantido da API. */
   pioneira?: boolean
   /** Cidade natal (mapa) */
   naturalidade?: LocalAtleta | null

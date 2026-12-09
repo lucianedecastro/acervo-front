@@ -15,7 +15,7 @@ const inputClass =
   "w-full border border-acl-line rounded-sm p-2.5 text-sm bg-white focus:outline-none focus:border-acl-gold-deep"
 const labelClass = "block text-xs text-acl-muted mb-1.5"
 
-export default function PioneiraForm() {
+export default function MarcoForm() {
   const { id } = useParams<{ id: string }>()
   const isEdit = Boolean(id)
   const navigate = useNavigate()
@@ -105,11 +105,11 @@ export default function PioneiraForm() {
       setError(null)
       if (isEdit && id) {
         await pioneiraService.atualizar(id, payload)
-        navigate("/admin/pioneiras")
+        navigate("/admin/marcos")
       } else {
         const criado = await pioneiraService.criar(payload)
         // Vai para a edição para permitir enviar a imagem
-        navigate(`/admin/pioneiras/editar/${criado.id}`, { replace: true })
+        navigate(`/admin/marcos/editar/${criado.id}`, { replace: true })
       }
     } catch {
       setError("Não foi possível salvar. Confira os campos obrigatórios.")
@@ -137,11 +137,11 @@ export default function PioneiraForm() {
   return (
     <div className="space-y-6 max-w-4xl">
       <div className="flex items-center gap-4">
-        <button onClick={() => navigate("/admin/pioneiras")} aria-label="Voltar"
+        <button onClick={() => navigate("/admin/marcos")} aria-label="Voltar"
           className="p-2 border border-acl-line rounded-sm hover:border-acl-gold-deep transition-colors">
           <ArrowLeft size={18} className="text-acl-ink-soft" />
         </button>
-        <h1 className="font-serif text-2xl text-acl-ink">{isEdit ? "Editar marco" : "Novo marco pioneiro"}</h1>
+        <h1 className="font-serif text-2xl text-acl-ink">{isEdit ? "Editar marco" : "Novo marco"}</h1>
       </div>
 
       {error && (
@@ -152,7 +152,7 @@ export default function PioneiraForm() {
 
       <form onSubmit={handleSubmit} className="card-editorial p-6 space-y-5">
         <div>
-          <label htmlFor="pio-titulo" className={labelClass}>Marco (a primeira vez) *</label>
+          <label htmlFor="pio-titulo" className={labelClass}>Marco *</label>
           <input id="pio-titulo" required maxLength={200} value={titulo} onChange={(e) => setTitulo(e.target.value)}
             placeholder="Ex.: Primeira brasileira a disputar uma Olimpíada" className={inputClass} />
         </div>

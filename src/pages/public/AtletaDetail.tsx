@@ -50,7 +50,7 @@ export default function AtletaDetail() {
         }
         setAtleta(data.atleta)
         setItensAcervo(data.itens || [])
-        // Marcos pioneiros da atleta: se falhar, o perfil segue normal
+        // Marcos da atleta: se falhar, o perfil segue normal
         pioneiraService
           .listar({ atletaId: data.atleta.id })
           .then(setMarcos)
@@ -147,7 +147,6 @@ export default function AtletaDetail() {
           <div>
             <p className="eyebrow text-acl-gold-text mb-3">
               {categoriaLabel[atleta.categoria] ?? atleta.categoria}
-              {marcos.length > 0 && " · Pioneira"}
             </p>
             <h1 className="font-serif text-3xl md:text-5xl text-acl-ink">
               {atleta.nome}
@@ -183,17 +182,17 @@ export default function AtletaDetail() {
         <CidadeNatalAtleta local={atleta.naturalidade} nome={atleta.nomeSocial || atleta.nome} />
       )}
 
-      {/* Marcos pioneiros */}
+      {/* Marcos da atleta */}
       {marcos.length > 0 && (
         <section className="py-14 px-6 bg-acl-cream border-t border-acl-line">
           <div className="max-w-3xl mx-auto">
-            <h2 className="mb-3">Marcos pioneiros</h2>
+            <h2 className="mb-3">Marcos</h2>
             <div className="w-12 h-px bg-acl-gold-deep mb-8" />
             <ol className="space-y-4">
               {marcos.map((m) => (
                 <li key={m.id}>
                   <Link
-                    to={`/pioneiras/${m.id}`}
+                    to={`/marcos/${m.id}`}
                     className="flex gap-5 items-baseline bg-white border border-acl-line p-4 hover:border-acl-gold-deep transition-colors"
                   >
                     <span className="font-serif text-xl text-acl-gold-text w-14 shrink-0">{m.ano}</span>

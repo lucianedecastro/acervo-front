@@ -203,9 +203,9 @@ export default function LayoutAdmin() {
             {showLabels && <span>Autorizações</span>}
           </NavLink>
 
-          <NavLink to="/admin/pioneiras" className={navLinkClass} title="Pioneiras" onClick={closeMobileSidebar}>
+          <NavLink to="/admin/marcos" className={navLinkClass} title="Marcos" onClick={closeMobileSidebar}>
             <Milestone size={17} />
-            {showLabels && <span>Pioneiras</span>}
+            {showLabels && <span>Marcos</span>}
           </NavLink>
 
           <NavLink to="/admin/relatorios" className={navLinkClass} title="Relatórios" onClick={closeMobileSidebar}>
